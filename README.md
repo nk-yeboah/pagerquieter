@@ -2,7 +2,8 @@
 
 **An on-call console for alert-fatigue reduction: it correlates related alerts into one incident, explains the evidence behind a root-cause hypothesis, and recommends one first response instead of 27 separate pages.**
 
-### ▶ [Open the live demo](https://pagerquieter-s2tbpe-preview.freebuff.site)
+### ▶ [Open the live demo](https://pagerquieter-s2tbpe-preview.freebuff.site)  
+### ⭐ [View the source on GitHub](https://github.com/nk-yeboah/pagerquieter)
 
 No sign-in. The demo seeds itself with a synthetic 24-hour timeline and can be reset at any time from `/simulate`.
 
@@ -12,36 +13,23 @@ No sign-in. The demo seeds itself with a synthetic 24-hour timeline and can be r
 
 ### The problem
 
-One shared dependency fails and every service that depends on it pages independently. The on-call engineer
-acknowledges the same outage six times, triages symptoms that look unrelated, and starts the real investigation
-minutes late. The pages are not wrong — they are redundant.
+One shared dependency fails and every service that depends on it pages independently. The on-call engineer acknowledges the same outage repeatedly, triages symptoms that look unrelated, and starts the real investigation late. The pages are not wrong — they are redundant.
 
 ### The approach
 
-PagerQuieter scores every alert for a shared cause, groups credible clusters into one incident with one page, and
-shows the weighted evidence, a rule-based root-cause hypothesis and one recommended first response for that incident.
+PagerQuieter scores every alert for a shared cause, groups credible clusters into one incident with one page, and shows the weighted evidence, a rule-based root-cause hypothesis and one recommended first response for that incident.
+
 Everything is deterministic: the same alerts always produce the same cluster and the same explanation.
 
 ### Core features
 
-- **Weighted, explainable correlation.** Nine additive signals (shared infrastructure, dependency bridges, release
-  tags, error signatures, timing, metric direction, rollout windows) produce a 0–100 similarity score that is
-  rendered on every alert row. Timing alone can never group alerts.
-- **Rule-based root-cause hypotheses.** Six ordered rules (pool exhaustion, queue backlog, cache degradation, edge
-  regression, service-local failure, latency-only) write a hypothesis, confidence score, impact statement, first
-  action and investigation checklist that cite the actual clustered metric values.
-- **One incident workspace.** Correlated alert table with per-row reason and signal weights, evidence chain,
-  timeline, checklist, and acknowledge / resolve / suppress / notes / link / unlink actions.
-- **Deterministic replay of a recorded outage.** A recorded 14-minute database outage is played back in about 25
-  seconds; alerts arrive one at a time with their similarity score and signals, and each decision appears as it is
-  made. The replay survives a refresh and is concurrency-safe: simultaneous clicks join the active run instead of
-  creating a second incident.
-- **Simulation console.** Inject a database outage, bad deploy, cache failure, queue backlog or false-positive
-  storm and watch the engine create — or deliberately refuse to create — an incident.
-- **Analytics and suppression accounting.** Alerts over time, pages prevented, duplicate rate, noisiest services,
-  services and rules. Every number is derived from stored rows, not from estimates.
-- **Responsive, accessible UI.** Server-rendered pages, keyboard focus states, `aria-live` progress regions,
-  labelled charts and no client-side data fetching.
+- **Weighted, explainable correlation.** Nine additive signals (shared infrastructure, dependency bridges, release tags, error signatures, timing, metric direction, rollout windows) produce a 0–100 similarity score that is rendered on every alert row. Timing alone can never group alerts.
+- **Rule-based root-cause hypotheses.** Six ordered rules (pool exhaustion, queue backlog, cache degradation, edge regression, service-local failure, latency-only) write a hypothesis, confidence score, impact statement, first action and investigation checklist that cite the actual clustered metric values.
+- **One incident workspace.** Correlated alert table with per-row reason and signal weights, evidence chain, timeline, checklist, and acknowledge / resolve / suppress / notes / link / unlink actions.
+- **Deterministic replay of a recorded outage.** A recorded 14-minute database outage is played back in about 25 seconds; alerts arrive one at a time with their similarity score and signals, and each decision appears as it is made. The replay survives a refresh and is concurrency-safe: simultaneous clicks join the active run instead of creating a second incident.
+- **Simulation console.** Run a database outage, bad deploy, cache failure, queue backlog or false-positive storm and watch the engine create — or deliberately refuse to create — an incident.
+- **Analytics and suppression accounting.** Alerts over time, pages prevented, duplicate rate, highest-volume services, and alert rules. Every number is derived from stored rows, not from estimates.
+- **Responsive, accessible UI.** Server-rendered pages, keyboard focus states, `aria-live` progress regions, labelled charts and no client-side data fetching.
 
 ---
 
@@ -71,18 +59,16 @@ Everything is deterministic: the same alerts always produce the same cluster and
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
-No external API is called at runtime: correlation, root-cause analysis, replay and analytics all run locally against
-the same D1 schema used in development.
+No external API is called at runtime: correlation, root-cause analysis, replay and analytics all run locally against the same D1 schema used in development.
 
 ---
 
 ## Correlation signals and weights
 
-Scores are additive and clamped to 100. An alert joins a cluster at **≥ 50** *and* must share a structural signal
-(infrastructure, dependency path, release tag, service or error signature).
+Scores are additive and clamped to 100. An alert joins a cluster at **≥ 50** *and* must share a structural signal (infrastructure, dependency path, release tag, service or error signature).
 
 | Signal | Weight | Example |
-| --- | --- | --- |
+| --- | ---: | --- |
 | Shared infrastructure component | +34 | Both alerts name `database-primary` in metric, message or service |
 | Dependency bridge | +28 | `checkout-api` depends on `database-primary`, which is already degraded in the cluster |
 | Shared release tag | +22 | `release:checkout-api@v2.31.4` appears on both alerts |
@@ -93,19 +79,16 @@ Scores are additive and clamped to 100. An alert joins a cluster at **≥ 50** *
 | Metric direction | +8 | Rising latency alongside rising error rate or saturation |
 | Endpoint / source / region | +2 to +4 | Weak tie-breakers; never enough to group on their own |
 
-Clusters chain within 30 minutes. Canary, staging and synthetic alerts are excluded from clustering and surfaced as
-suppressed with the reason recorded. Clusters of three or more alerts become incidents.
+Clusters chain within 30 minutes. Canary, staging and synthetic alerts are excluded from clustering and surfaced as suppressed with the reason recorded. Clusters of three or more alerts become incidents.
 
 ---
 
 ## Root-cause approach
 
-Each incident runs through ordered rules in `lib/rootcause.ts`; the first rule whose evidence is present in the
-cluster wins. The rule writes:
+Each incident runs through ordered rules in `lib/rootcause.ts`; the first rule whose evidence is present in the cluster wins. The rule writes:
 
 1. a hypothesis naming the suspected component and the trigger,
-2. a confidence score (base 52, + up to 20 for affected services, + 8 for a matching release, + 4 for a tight
-   window, + 4–14 for rule-specific evidence, capped at 96%),
+2. a confidence score (base 52, + up to 20 for affected services, + 8 for a matching release, + 4 for a tight window, + 4–14 for rule-specific evidence, capped at 96%),
 3. an impact statement and the first recommended action,
 4. a checklist and evidence rows that reference the actual metric values from the clustered alerts.
 
@@ -124,8 +107,7 @@ Confidence never reaches 100: correlation is evidence, not proof, and a human ow
 
 ## Screenshots
 
-All captures are from the live demo at 1440 px wide, starting from the clean seeded baseline (123 alerts, 3
-incidents, INC-2041 active).
+All captures are from the live demo at 1440 px wide, starting from the clean seeded baseline (123 alerts, 3 incidents, INC-2041 active).
 
 ### Home dashboard
 
@@ -141,22 +123,23 @@ incidents, INC-2041 active).
 
 ### Analytics
 
-![Analytics: pages prevented, duplicate alert rate, noisiest services and alert rules](docs/screenshots/analytics.png)
+![Analytics: pages prevented, duplicate alert rate, highest-volume services and alert rules](docs/screenshots/analytics.png)
 
-### The 25-second replay
+### Incident replay
 
 ![Replay of the database outage: eight alerts correlated into one incident](docs/screenshots/replay-demo.gif)
 
-Eight alerts from five services arrive one at a time. The first two are held below the threshold, the third opens
-INC-2044, and the rest join it: *“8 alerts correlated into 1 incident. 7 duplicate pages suppressed.”*
+A recorded 14-minute database outage is replayed as eight alerts. The capture is retimed for presentation; the alert sequence, correlation decisions, and final result are unchanged.
+
+Eight alerts from five services arrive one at a time. The first two are held below the threshold, the third opens INC-2044, and the rest join it: *“8 alerts correlated into 1 incident. 7 duplicate pages suppressed.”*
 
 ---
 
 ## Metrics (seeded baseline)
 
 | Metric | Value | How it is computed |
-| --- | --- | --- |
-| Alerts | **123** | Alerts in the rolling 24-hour window |
+| --- | ---: | --- |
+| Alerts | **123 at seed time** | Alerts in the rolling 24-hour window |
 | Incidents | **3** | Clusters of ≥ 3 alerts promoted by the engine |
 | Alerts correlated | **53** | Alerts linked to an incident via `alert_incident_links` |
 | Pages prevented | **50** | Linked alerts − one primary page per incident |
@@ -165,34 +148,26 @@ INC-2044, and the rest join it: *“8 alerts correlated into 1 incident. 7 dupli
 | Mean time to acknowledge / resolve | **6m / 55m** | Across acknowledged and resolved incidents |
 | Replay run | **8 alerts → 1 incident, 7 suppressed** | One recorded outage played back end-to-end |
 
-Pages prevented and duplicate notifications suppressed are the same 50 events counted from two sides: 53 linked
-alerts minus 3 primary pages, each recorded as a suppressed notification row. The two figures are not additive.
+Pages prevented and duplicate notifications suppressed are the same 50 events counted from two sides: 53 linked alerts minus 3 primary pages, each recorded as a suppressed notification row. The two figures are not additive.
 
-The baseline is also the deployed state: 0 replay runs, 0 simulation runs, INC-2041 (`pool exhaustion`) active.
-After a replay the totals become 131 alerts, 3 seeded incidents plus INC-2044, and 57 suppressed duplicate pages.
+The baseline is also the deployed state: 0 replay runs, 0 simulation runs, INC-2041 (`pool exhaustion`) active. After a replay the totals become 131 alerts, 3 seeded incidents plus INC-2044, and 57 suppressed duplicate pages.
 
 ---
 
 ## Limitations
 
-- **Synthetic data.** The 24-hour timeline is generated locally. Numbers are plausible but invented; nothing here
-  demonstrates real-world accuracy.
-- **Rule-based reasoning.** Correlation and root-cause hypotheses come from explicit weights and ordered rules. No
-  machine-learning model or LLM is used, and the system cannot read logs, diffs, traces or runbooks.
+- **Synthetic data.** The 24-hour timeline is generated locally. Numbers are plausible but invented; nothing here demonstrates real-world accuracy.
+- **Rule-based reasoning.** Correlation and root-cause hypotheses come from explicit weights and ordered rules. No machine-learning model or LLM is used, and the system cannot read logs, diffs, traces or runbooks.
 - **No live integrations.** No Prometheus, Datadog, PagerDuty or Opsgenie connection, and no API keys at runtime.
 - **Small service graph.** 8 services and 3 seeded incidents demonstrate the method, not production coverage.
-- **Similarity is not causality.** Confidence expresses evidence strength for a hypothesis; an operator still
-  decides.
+- **Similarity is not causality.** Confidence expresses evidence strength for a hypothesis; an operator still decides.
 - **Single shared demo database.** All visitors see the same seeded data; the reset control rebuilds it.
 
 ## Future work
 
-- **OpenTelemetry ingestion** — replace the seeder with OTLP traces, metrics and logs so correlation can use spans
-  and exemplars.
-- **PagerDuty / Opsgenie sync** — bidirectional paging so suppressions and acknowledgements apply to the real
-  provider.
-- **Bounded LLM assistance (not implemented)** — draft postmortems and runbooks from the stored evidence bundle,
-  always human-reviewed.
+- **OpenTelemetry ingestion** — replace the seeder with OTLP traces, metrics and logs so correlation can use spans and exemplars.
+- **PagerDuty / Opsgenie sync** — bidirectional paging so suppressions and acknowledgements apply to the real provider.
+- **Bounded LLM assistance (not implemented)** — draft postmortems and runbooks from the stored evidence bundle, always human-reviewed.
 - **Learned baselines** — per-service anomaly detection for slow burns that never cross a static threshold.
 - **Operator feedback** — learn from manual links and unlinks to tune signal weights per service.
 - **Alert-rule hygiene** — recommend threshold changes and retirement for rules that only produce duplicates.
@@ -201,11 +176,9 @@ After a replay the totals become 131 alerts, 3 seeded incidents plus INC-2044, a
 
 ## For recruiters
 
-PagerQuieter is a portfolio build of an alert-correlation console. The parts worth reading are the scoring and
-clustering rules in `lib/correlation.ts`, the ordered root-cause rules in `lib/rootcause.ts`, the replay state
-machine in `lib/replay.ts` (a D1 claim lock plus compare-and-set steps, resumable after a refresh), and the
-server-rendered Next.js UI over a 9-table SQLite schema. All telemetry is synthetic and generated locally; no
-production monitoring, paging provider or model is connected.
+PagerQuieter is a portfolio build of an alert-correlation console. The parts worth reading are the scoring and clustering rules in `lib/correlation.ts`, the ordered root-cause rules in `lib/rootcause.ts`, the replay state machine in `lib/replay.ts` (a D1 claim lock plus compare-and-set steps, resumable after a refresh), and the server-rendered Next.js UI over a 9-table SQLite schema.
+
+All telemetry is synthetic and generated locally; no production monitoring, paging provider or model is connected.
 
 | What it shows | Where |
 | --- | --- |
@@ -216,8 +189,7 @@ production monitoring, paging provider or model is connected.
 | Reliability engineering | `lib/replay.ts` (D1 claim lock, compare-and-set steps, resumable playback) |
 | Full-stack delivery | Next.js 16 server actions + Cloudflare D1, deployed with OpenNext on Freebuff Sites |
 
-A 60-second tour: open `/`, read the four counters at the top, then follow **Open incident workspace** for the
-hypothesis and evidence, then run the replay from `/simulate`.
+A 60-second tour: open `/`, read the four counters at the top, then follow **Open incident workspace** for the hypothesis and evidence, then run the replay from `/simulate`.
 
 ---
 
@@ -228,8 +200,7 @@ npm install
 npm run dev            # http://localhost:3000
 ```
 
-The database seeds itself on the first request and is anchored to that moment, so relative timestamps read
-"minutes ago". Local D1 data lives in `.wrangler/state`.
+The database seeds itself on the first request and is anchored to that moment, so relative timestamps read “minutes ago”. Local D1 data lives in `.wrangler/state`.
 
 ```bash
 npm run seed           # POST /api/seed, re-anchors the demo window (dev server must be running)
@@ -237,8 +208,7 @@ npm run typecheck
 npm run build
 ```
 
-`POST /api/seed?reset=1` rebuilds the timeline and clears replay and simulation state; the **Reset demo data**
-button on `/simulate` uses the same path.
+`POST /api/seed?reset=1` rebuilds the timeline and clears replay and simulation state; the **Reset demo data** button on `/simulate` uses the same path.
 
 ### Stack
 
@@ -275,11 +245,11 @@ docs/screenshots/ README assets captured from the live demo
 
 ## Notes
 
-- All times are displayed in UTC; the seed anchors to the time of first run and reseeds when the anchor is more
-  than two hours old, so a long-idle demo never shows empty counters.
+- All times are displayed in UTC; the seed anchors to the time of first run and reseeds when the anchor is more than two hours old, so a long-idle demo never shows empty counters.
 - The deployed demo is a preview environment backed by a single managed D1 database.
 - No secrets, API keys or environment files are required or stored in this repository.
 
 ## License
 
+MIT — see [LICENSE](LICENSE).
 MIT — see [LICENSE](LICENSE).
