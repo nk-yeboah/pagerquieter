@@ -1,0 +1,29 @@
+# dependencies
+node_modules/
+
+# next / build output
+.next/
+.open-next/
+/out/
+/freebuff-sites-build/
+*.tsbuildinfo
+next-env.d.ts
+
+# local Cloudflare state and deploy logs
+.wrangler/
+/.wrangler/
+.wrangler-dev.log
+*.log
+
+# environment and secrets
+.env*
+!.env.example
+
+# local review captures and tooling scratch files
+/review-shots/
+test.txt
+
+# editor / OS
+.vercel/
+.DS_Store
+Thumbs.db

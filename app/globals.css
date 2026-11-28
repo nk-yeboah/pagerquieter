@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+@theme {
+  --color-void: #06070a;
+  --color-panel: #0b0d11;
+  --color-raise: #10141a;
+  --color-line: #1d232c;
+  --color-line-soft: #161a21;
+  /* 5.6:1 → 6.4:1 on panel; muted text stays muted but clears AA at 10px. */
+  --color-fog: #8b95a3;
+  --color-mist: #aab4c2;
+  --color-chalk: #e8edf4;
+  --color-mint: #4fe0a6;
+  --color-mint-dim: #1b6b51;
+  --color-crit: #ff5f5f;
+  --color-warn: #f7b955;
+  --color-info: #6bb8ff;
+  --color-ok: #4ade80;
+
+  --font-sans: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Inter, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+* {
+  border-color: var(--color-line);
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--color-void);
+  color: var(--color-mist);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  background-image:
+    radial-gradient(900px 480px at 78% -12%, rgba(79, 224, 166, 0.07), transparent 70%),
+    radial-gradient(700px 420px at 8% 4%, rgba(107, 184, 255, 0.05), transparent 70%),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.012), transparent 240px);
+  background-repeat: no-repeat;
+}
+
+::selection {
+  background: rgba(79, 224, 166, 0.25);
+  color: var(--color-chalk);
+}
+
+/* Visible keyboard focus everywhere, including links and <summary> rows. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-mint);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+:where(a, button, summary):focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* thin scrollbars, console feel */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2a323d transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #2a323d;
+  border-radius: 999px;
+}
+
+@layer components {
+  .panel {
+    @apply rounded-xl border border-line bg-panel/85;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.02) inset, 0 18px 40px -32px rgba(0, 0, 0, 0.9);
+  }
+
+  .panel-head {
+    @apply flex items-center justify-between gap-3 border-b border-line-soft px-4 py-3;
+  }
+
+  .micro {
+    @apply font-mono text-[10px] uppercase tracking-[0.16em] text-fog;
+  }
+
+  .mono {
+    @apply font-mono tabular-nums;
+  }
+
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-line bg-raise px-3 py-1.5 text-[13px] font-medium text-mist transition-colors hover:border-[#2b333f] hover:bg-[#161b23] hover:text-chalk disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply border-mint/30 bg-mint/12 text-mint hover:border-mint/50 hover:bg-mint/20 hover:text-mint;
+  }
+
+  .btn-danger {
+    @apply border-crit/25 bg-crit/10 text-crit hover:border-crit/40 hover:bg-crit/20 hover:text-crit;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-md border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em];
+  }
+
+  .field {
+    @apply w-full rounded-lg border border-line bg-void/70 px-2.5 py-1.5 text-[13px] text-chalk outline-none transition-colors placeholder:text-fog focus:border-mint/40 focus:ring-1 focus:ring-mint/20;
+  }
+
+  .link-quiet {
+    @apply text-mist underline decoration-line decoration-dotted underline-offset-4 transition-colors hover:text-chalk hover:decoration-mint/60;
+  }
+
+  .row-hover {
+    @apply transition-colors hover:bg-raise/60;
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 95, 95, 0.35);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(255, 95, 95, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 95, 95, 0);
+  }
+}
+
+.live-dot {
+  animation: pulse-ring 2.4s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #10141a 25%, #171c24 37%, #10141a 63%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+/* Keyboard-only bypass of the sidebar and the demo banner. */
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 100;
+  transform: translateY(-200%);
+  border-radius: 0.5rem;
+  border: 1px solid rgba(79, 224, 166, 0.45);
+  background: var(--color-panel);
+  padding: 0.5rem 0.75rem;
+  color: var(--color-mint);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  transition: transform 0.15s ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
