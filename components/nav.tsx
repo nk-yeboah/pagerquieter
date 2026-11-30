@@ -72,13 +72,22 @@ function NavItem({
     return (
       <Link
         href={href}
-        className={`flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[12px] transition-colors ${
+        aria-current={active ? "page" : undefined}
+        className={`flex shrink-0 items-center gap-1.5 rounded-[var(--radius-control)] border px-2.5 py-1.5 text-[12px] transition-colors ${
           active
-            ? "border-mint/30 bg-mint/10 text-mint"
-            : "border-line bg-panel text-mist hover:border-[#2b333f] hover:text-chalk"
+            ? "border-mint/35 bg-mint/10 font-medium text-mint"
+            : "border-line bg-panel text-mist hover:border-line-strong hover:text-chalk"
         }`}
       >
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          aria-hidden
+        >
           {icon}
         </svg>
         {label}
@@ -89,13 +98,17 @@ function NavItem({
   return (
     <Link
       href={href}
-      className={`group relative flex items-center gap-3 rounded-lg px-3 py-2 transition-colors ${
+      aria-current={active ? "page" : undefined}
+      className={`group relative flex items-center gap-2.5 rounded-[var(--radius-control)] px-3 py-2 transition-colors ${
         active ? "bg-raise text-chalk" : "text-mist hover:bg-raise/60 hover:text-chalk"
       }`}
     >
-      {active ? <span className="absolute top-2 bottom-2 -left-3 w-[2px] rounded-full bg-mint" /> : null}
+      <span
+        aria-hidden
+        className={`absolute inset-y-2 left-0 w-[2px] rounded-full ${active ? "bg-mint" : "bg-transparent"}`}
+      />
       <span className={active ? "text-mint" : "text-fog group-hover:text-mist"}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
           {icon}
         </svg>
       </span>
@@ -110,8 +123,8 @@ function NavItem({
 export function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <Link href="/" className="flex items-center gap-2.5">
-      <span className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-mint/25 bg-mint/10 text-mint">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+      <span className="relative flex h-8 w-8 items-center justify-center rounded-[var(--radius-control)] border border-mint/25 bg-mint/10 text-mint">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
           <path d="M8 16V11a4 4 0 0 1 8 0v5l1.5 2h-11L8 16z" strokeLinejoin="round" />
           <path d="M10.5 20a1.8 1.8 0 0 0 3 0" strokeLinecap="round" />
           <path d="M4 4l16 16" strokeLinecap="round" />
@@ -129,24 +142,21 @@ export function Brand({ compact = false }: { compact?: boolean }) {
 
 export function Sidebar() {
   const pathname = usePathname();
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-[236px] shrink-0 flex-col justify-between border-r border-line bg-panel/40 px-3 py-4 backdrop-blur lg:flex">
+    <aside className="sticky top-0 hidden h-screen w-[236px] shrink-0 flex-col justify-between overflow-y-auto border-r border-line bg-inset px-3 py-4 lg:flex">
       <div>
         <div className="px-1 pb-5">
           <Brand />
         </div>
-        <nav className="space-y-0.5">
+        <nav aria-label="Primary" className="space-y-0.5">
           {ITEMS.map((item) => (
-            <NavItem
-              key={item.href}
-              {...item}
-              active={item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)}
-            />
+            <NavItem key={item.href} {...item} active={isActive(item.href)} />
           ))}
         </nav>
 
-        <div className="mt-6 rounded-lg border border-line bg-void/50 p-3">
+        <div className="mt-6 rounded-[var(--radius-control)] border border-line bg-panel p-3">
           <p className="micro">Demo boundary</p>
           <p className="mt-1.5 text-[11px] leading-relaxed text-fog">
             Synthetic telemetry only. No production access, no customer data, no live integrations.
@@ -160,12 +170,9 @@ export function Sidebar() {
         </div>
       </div>
 
-      <div className="space-y-2 px-1">
+      <div className="space-y-2 px-1 pt-6">
         <div className="flex items-center gap-2 text-[10px] text-fog">
-          <span className="relative flex h-1.5 w-1.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-mint opacity-60" />
-            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-mint" />
-          </span>
+          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-mint" />
           <span className="mono">synthetic feed online</span>
         </div>
         <p className="mono text-[9.5px] leading-relaxed text-fog">
@@ -178,16 +185,14 @@ export function Sidebar() {
 
 export function MobileNav() {
   const pathname = usePathname();
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   return (
-    <div className="flex flex-wrap gap-1.5 border-b border-line bg-panel/60 px-3 py-2 lg:hidden">
-      {ITEMS.map((item) => (
-        <NavItem
-          key={item.href}
-          {...item}
-          compact
-          active={item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)}
-        />
-      ))}
+    <div className="border-b border-line bg-inset lg:hidden">
+      <nav aria-label="Primary" className="nav-scroll flex gap-1.5 overflow-x-auto px-3 py-2">
+        {ITEMS.map((item) => (
+          <NavItem key={item.href} {...item} compact active={isActive(item.href)} />
+        ))}
+      </nav>
     </div>
   );
 }

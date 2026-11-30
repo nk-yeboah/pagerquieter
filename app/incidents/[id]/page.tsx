@@ -98,27 +98,22 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
           </span>
         </div>
 
-        <h1 className="mt-2.5 max-w-4xl text-[22px] leading-tight font-semibold tracking-tight text-chalk lg:text-[29px]">
-          {incident.title}
-        </h1>
+        <h1 className="type-display mt-2.5 max-w-4xl text-[24px] lg:text-[29px]">{incident.title}</h1>
 
         <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_250px]">
           <div className="min-w-0">
             <p className="micro">root-cause hypothesis</p>
-            <p className="mt-1.5 max-w-3xl text-[13.5px] leading-relaxed text-mist">
+            <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-chalk">
               {incident.root_cause_hypothesis}
             </p>
 
-            <div className="mt-3">
+            <div className="mt-4">
               <p className="micro">affected services</p>
-              <div className="mt-1 flex flex-wrap gap-1.5">
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {serviceBreakdown.map((service) => (
-                  <span
-                    key={service.name}
-                    className="mono rounded border border-line bg-void/60 px-1.5 py-0.5 text-[10.5px] text-mist"
-                  >
+                  <span key={service.name} className="chip text-[10.5px]">
                     {service.name}
-                    <span className="ml-1 text-fog">×{service.alerts}</span>
+                    <span className="text-fog">×{service.alerts}</span>
                   </span>
                 ))}
               </div>
@@ -130,11 +125,11 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
             </p>
           </div>
 
-          <div className="order-first flex flex-col gap-3 rounded-xl border border-mint/25 bg-mint/[0.055] p-3.5 lg:order-none">
+          <div className="flex flex-col gap-3 rounded-[var(--radius-control)] border border-mint/30 bg-mint/[0.06] p-3.5">
             <div>
               <div className="flex items-center justify-between gap-3 lg:block">
                 <div>
-                  <p className="micro text-mint/80">confidence</p>
+                  <p className="micro text-mint">confidence</p>
                   <p className="mono mt-1 text-[22px] leading-none text-chalk lg:mt-0">{confidenceTotal}%</p>
                 </div>
                 <div className="mt-0 lg:mt-1.5">
@@ -167,31 +162,46 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
           </div>
         </div>
 
-        <div className="mt-4 rounded-lg border border-mint/25 bg-mint/[0.06] p-3.5">
+        <div className="mt-4 rounded-[var(--radius-control)] border border-mint/30 bg-mint/[0.07] px-4 py-3.5">
           <div className="flex items-center gap-2">
-            <span className="flex h-5 w-5 items-center justify-center rounded border border-mint/30 bg-mint/10 font-mono text-[10px] text-mint">
+            <span
+              aria-hidden
+              className="flex h-5 w-5 items-center justify-center rounded-[4px] border border-mint/40 bg-mint/15 font-mono text-[10px] text-mint"
+            >
               1
             </span>
-            <p className="micro text-mint/90">recommended first response</p>
+            <p className="micro text-mint">recommended first response</p>
           </div>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-chalk">{incident.recommended_action}</p>
+          <p className="mt-2 text-[14px] leading-relaxed text-chalk">{incident.recommended_action}</p>
         </div>
 
         <div className="mt-3 grid gap-2 sm:grid-cols-3">
-          <div className="rounded-lg border border-crit/25 bg-crit/[0.05] px-3 py-2.5">
+          <div className="rounded-[var(--radius-control)] border border-crit/30 bg-crit/[0.06] px-3 py-2.5">
             <p className="micro text-crit">before PagerQuieter</p>
-            <p className="mono mt-1 text-[22px] leading-none text-crit">{alerts.length} pages</p>
+            <p className="metric mt-1.5 text-[22px] text-crit">{alerts.length} pages</p>
             <p className="mt-1 text-[10px] leading-snug text-fog">one page per alert before grouping</p>
+            <div aria-hidden className="mt-2 h-1.5 overflow-hidden rounded-full bg-crit/20">
+              <span className="block h-full w-full rounded-full bg-crit/70" />
+            </div>
           </div>
-          <div className="rounded-lg border border-mint/25 bg-mint/[0.05] px-3 py-2.5">
-            <p className="micro text-mint/80">with PagerQuieter</p>
-            <p className="mono mt-1 text-[22px] leading-none text-mint">1 incident page</p>
+          <div className="rounded-[var(--radius-control)] border border-mint/30 bg-mint/[0.06] px-3 py-2.5">
+            <p className="micro text-mint">with PagerQuieter</p>
+            <p className="metric mt-1.5 text-[22px] text-mint">1 incident page</p>
             <p className="mt-1 text-[10px] leading-snug text-fog">{duplicates} suppressed duplicates</p>
+            <div aria-hidden className="mt-2 h-1.5 overflow-hidden rounded-full bg-line-soft">
+              <span
+                className="block h-full rounded-full bg-mint"
+                style={{ width: `${Math.max(4, Math.round(100 / Math.max(1, alerts.length)))}%` }}
+              />
+            </div>
           </div>
-          <div className="rounded-lg border border-line bg-void/40 px-3 py-2.5">
+          <div className="rounded-[var(--radius-control)] border border-line bg-inset px-3 py-2.5">
             <p className="micro">page reduction</p>
-            <p className="mono mt-1 text-[22px] leading-none text-chalk">{reduction}%</p>
+            <p className="metric mt-1.5 text-[22px] text-chalk">{reduction}%</p>
             <p className="mt-1 text-[10px] leading-snug text-fog">fewer pages for the same incident</p>
+            <div aria-hidden className="mt-2 h-1.5 overflow-hidden rounded-full bg-line-soft">
+              <span className="block h-full rounded-full bg-chalk/50" style={{ width: `${reduction}%` }} />
+            </div>
           </div>
         </div>
       </header>
@@ -207,12 +217,12 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
             <div className="px-4 py-4">
               <DependencyChain chain={chain} />
 
-              <p className="micro mt-4 mb-1.5">strongest alerts behind this chain</p>
+              <p className="micro mt-4 mb-1.5">primary evidence · strongest alerts</p>
               <ul className="space-y-1.5">
                 {incident.evidence.map((item) => (
                   <li
                     key={item.alertId}
-                    className="flex flex-col gap-x-2 gap-y-0.5 rounded-md border border-line-soft bg-void/40 px-2.5 py-2 sm:flex-row sm:flex-wrap sm:items-baseline"
+                    className="well flex flex-col gap-x-2 gap-y-0.5 px-2.5 py-2 sm:flex-row sm:flex-wrap sm:items-baseline"
                   >
                     <a href={`#alert-${item.alertId}`} className="mono text-[10.5px] text-info hover:text-chalk">
                       #{item.alertId}
@@ -251,7 +261,7 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
                   <p className="text-[11px] leading-relaxed text-fog">{row.evidence}</p>
                 </div>
               ))}
-              <div className="flex items-center justify-between bg-void/40 px-4 py-2.5">
+              <div className="flex items-center justify-between bg-inset px-4 py-2.5">
                 <span className="text-[12px] font-medium text-chalk">Final confidence</span>
                 <span className="mono text-[14px] text-mint">{confidenceTotal}%</span>
               </div>
@@ -265,8 +275,8 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
 
           <Panel>
             <PanelHead
-              title={`Correlated alerts · ${alerts.length}`}
-              subtitle="Expand a row for the correlation reason, signal weights and raw payload"
+              title={`Supporting alerts · ${alerts.length}`}
+              subtitle="Every correlated alert, with the signal weights that grouped it — expand for the raw payload"
               action={<span className="mono text-[10px] text-fog">similarity 0–100</span>}
             />
             <div className="divide-y divide-line-soft">
@@ -299,9 +309,7 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
                         · {alert.alert_source}
                       </span>
                       <span className="mt-1 flex items-center gap-2 sm:hidden">
-                        <span className="mono rounded border border-line bg-void/60 px-1 text-[9.5px] text-mist">
-                          {alert.similarity_score}/100
-                        </span>
+                        <span className="chip text-[9.5px]">{alert.similarity_score}/100</span>
                         <AlertStatusBadge status={alert.status} />
                       </span>
                     </span>
@@ -327,7 +335,7 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
                     <span className="pt-0.5 text-[10px] text-fog transition-transform group-open:rotate-90">▸</span>
                   </summary>
 
-                  <div className="border-t border-line-soft bg-void/40 px-3 py-3 sm:px-4">
+                  <div className="border-t border-line-soft bg-inset px-3 py-3 sm:px-4">
                     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_250px]">
                       <div className="min-w-0">
                         <p className="micro mb-1">why it was grouped</p>
@@ -338,19 +346,16 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
                               .slice()
                               .sort((a, b) => b.points - a.points)
                               .map((signal) => (
-                                <span
-                                  key={signal.label}
-                                  className="rounded border border-line bg-panel px-1.5 py-0.5 font-mono text-[9.5px] leading-relaxed text-fog"
-                                >
+                                <span key={signal.label} className="chip text-[9.5px] text-fog">
                                   {signal.label}
-                                  <span className="ml-1 text-mint">+{signal.points}</span>
+                                  <span className="text-mint">+{signal.points}</span>
                                 </span>
                               ))}
                           </div>
                         ) : null}
 
                         <p className="micro mt-3 mb-1">raw alert payload</p>
-                        <pre className="max-h-56 max-w-full overflow-auto rounded-md border border-line bg-void/80 p-2.5 font-mono text-[10px] leading-relaxed text-fog">
+                        <pre className="code-block max-h-56 text-[10px]">
 {JSON.stringify(
   {
     alert_id: alert.id,
@@ -378,7 +383,7 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
                       <div className="space-y-3">
                         <div>
                           <p className="micro mb-1">similarity</p>
-                          <p className="mono text-[20px] text-chalk">{alert.similarity_score}/100</p>
+                          <p className="metric text-[20px] text-chalk">{alert.similarity_score}/100</p>
                           <p className="mt-0.5 text-[10px] text-fog">
                             {alert.signals.length > 0
                               ? `${alert.signals.length} weighted signal${alert.signals.length === 1 ? "" : "s"} matched`
@@ -452,7 +457,7 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
                   variant="primary"
                 />
               ) : (
-                <div className="rounded-md border border-mint/25 bg-mint/[0.06] px-3 py-2.5">
+                <div className="rounded-[var(--radius-well)] border border-mint/30 bg-mint/[0.07] px-3 py-2.5">
                   <p className="flex items-center gap-1.5 text-[11.5px] text-mint">
                     <span aria-hidden>✓</span>
                     {incident.status === "resolved" ? "Resolved" : "Acknowledged"}
@@ -485,7 +490,7 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
                 variant="danger"
               />
 
-              <div className="rounded-lg border border-mint/20 bg-mint/[0.05] px-3 py-2.5">
+              <div className="well px-3 py-2.5">
                 <p className="text-[10.5px] leading-relaxed text-fog">
                   Acknowledging once covers all <span className="mono text-mint">{alerts.length}</span> alerts.{" "}
                   <span className="mono text-mint">{duplicates}</span> duplicate pages never reach a phone.

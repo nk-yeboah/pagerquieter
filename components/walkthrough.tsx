@@ -78,7 +78,7 @@ export function Walkthrough() {
     >
       <div
         ref={dialogRef}
-        className="panel w-full max-w-lg overflow-hidden border-mint/25 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]"
+        className="panel w-full max-w-lg overflow-hidden border-mint/25 shadow-[0_18px_44px_-24px_rgba(0,0,0,0.85)]"
       >
         <div className="flex items-center justify-between gap-3 border-b border-line-soft bg-mint/[0.04] px-4 py-2.5">
           <p className="mono text-[10px] uppercase tracking-[0.14em] text-mint/90">{current.kicker}</p>
@@ -94,7 +94,7 @@ export function Walkthrough() {
           <p id="walkthrough-body" className="mt-2 text-[12.5px] leading-relaxed text-mist">
             {current.body}
           </p>
-          <p className="mt-2.5 rounded-md border border-line-soft bg-void/50 px-2.5 py-2 text-[11px] leading-relaxed text-fog">
+          <p className="well mt-2.5 px-2.5 py-2 text-[11px] leading-relaxed text-fog">
             {current.detail}
           </p>
 

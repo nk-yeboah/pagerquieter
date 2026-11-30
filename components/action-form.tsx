@@ -72,7 +72,7 @@ export function ActionForm({
             {pendingLabel}
           </span>
         ) : state?.ok && successLabel ? (
-          <span className="text-mint">✓ {successLabel}</span>
+          <span>✓ {successLabel}</span>
         ) : (
           label
         )}
@@ -82,7 +82,7 @@ export function ActionForm({
           role="status"
           aria-live="polite"
           className={`mt-1.5 flex items-start gap-1 text-[10.5px] leading-relaxed ${
-            state.ok ? "text-mint/90" : "text-crit"
+            state.ok ? "text-mint" : "text-crit"
           } ${feedbackClassName}`}
         >
           <span aria-hidden>{state.ok ? "✓" : "⚠"}</span>

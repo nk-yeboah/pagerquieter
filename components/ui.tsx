@@ -6,7 +6,7 @@ export function SeverityBadge({ severity, className = "" }: { severity: Severity
   const meta = SEVERITY_META[severity] ?? SEVERITY_META.info;
   return (
     <span className={`badge ${meta.badge} ${className}`}>
-      <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
+      <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
       {meta.label}
     </span>
   );
@@ -16,7 +16,7 @@ export function IncidentStatusBadge({ status }: { status: IncidentStatus }) {
   const meta = STATUS_META[status] ?? STATUS_META.open;
   return (
     <span className={`badge ${meta.badge}`}>
-      <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
+      <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
       {meta.label}
     </span>
   );
@@ -39,7 +39,7 @@ export function Panel({
   as?: "section" | "div" | "article";
 }) {
   return (
-    <Tag id={id} className={`panel min-w-0 scroll-mt-20 ${className}`}>
+    <Tag id={id} className={`panel scroll-mt-24 ${className}`}>
       {children}
     </Tag>
   );
@@ -57,8 +57,8 @@ export function PanelHead({
   return (
     <div className="panel-head flex-wrap">
       <div className="min-w-0 flex-1">
-        <h2 className="truncate text-[13px] font-semibold tracking-tight text-chalk">{title}</h2>
-        {subtitle ? <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-fog">{subtitle}</p> : null}
+        <h2 className="type-section truncate">{title}</h2>
+        {subtitle ? <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-fog">{subtitle}</p> : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>
@@ -70,21 +70,27 @@ export function Stat({
   value,
   hint,
   tone = "default",
+  emphasis = false,
   className = "",
 }: {
   label: string;
   value: React.ReactNode;
   hint?: React.ReactNode;
   tone?: "default" | "mint" | "crit" | "warn";
+  emphasis?: boolean;
   className?: string;
 }) {
   const toneClass =
     tone === "mint" ? "text-mint" : tone === "crit" ? "text-crit" : tone === "warn" ? "text-warn" : "text-chalk";
   return (
-    <div className={`panel min-w-0 px-4 py-3.5 ${className}`}>
-      <p className="micro">{label}</p>
-      <p className={`mono mt-1.5 text-[26px] leading-none font-medium tracking-tight ${toneClass}`}>{value}</p>
-      {hint ? <p className="mt-1.5 text-[11px] leading-snug text-fog">{hint}</p> : null}
+    <div
+      className={`min-w-0 rounded-[var(--radius-card)] border px-4 py-3.5 ${
+        emphasis ? "border-mint/25 bg-raise" : "border-line bg-panel"
+      } ${className}`}
+    >
+      <p className="micro truncate">{label}</p>
+      <p className={`metric mt-2 text-[26px] font-medium tracking-tight ${toneClass}`}>{value}</p>
+      {hint ? <p className="mt-2 text-[11px] leading-snug text-fog">{hint}</p> : null}
     </div>
   );
 }
@@ -94,16 +100,34 @@ export function EmptyState({
   description,
   action,
   icon = "dot",
+  compact = false,
 }: {
   title: string;
   description: string;
   action?: React.ReactNode;
   icon?: "dot" | "check";
+  compact?: boolean;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 px-6 py-14 text-center">
-      <div className="mb-1 flex h-10 w-10 items-center justify-center rounded-full border border-line bg-raise text-fog">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+    <div
+      className={`flex flex-col items-center justify-center text-center ${
+        compact ? "gap-1.5 px-4 py-7" : "gap-2 px-6 py-14"
+      }`}
+    >
+      <div
+        aria-hidden
+        className={`flex items-center justify-center rounded-full border border-line bg-raise text-fog ${
+          compact ? "mb-0.5 h-8 w-8" : "mb-1 h-10 w-10"
+        }`}
+      >
+        <svg
+          width={compact ? 14 : 18}
+          height={compact ? 14 : 18}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+        >
           {icon === "check" ? (
             <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
           ) : (
@@ -111,8 +135,10 @@ export function EmptyState({
           )}
         </svg>
       </div>
-      <p className="text-[14px] font-medium text-chalk">{title}</p>
-      <p className="max-w-sm text-[12px] leading-relaxed text-fog">{description}</p>
+      <p className={`font-medium text-chalk ${compact ? "text-[12.5px]" : "text-[14px]"}`}>{title}</p>
+      <p className={`max-w-sm leading-relaxed text-fog ${compact ? "text-[11.5px]" : "text-[12px]"}`}>
+        {description}
+      </p>
       {action ? <div className="mt-2">{action}</div> : null}
     </div>
   );
@@ -132,7 +158,7 @@ export function ConfidenceMeter({
   const tone = score >= 80 ? "bg-mint" : score >= 60 ? "bg-info" : "bg-warn";
   return (
     <div className={compact ? "flex items-center gap-2" : "space-y-2"}>
-      <div className="flex items-end gap-1">
+      <div className="flex items-end gap-1" aria-hidden>
         {Array.from({ length: segments }).map((_, index) => (
           <span
             key={index}
@@ -143,7 +169,7 @@ export function ConfidenceMeter({
       </div>
       {hideValue ? null : (
         <div className={compact ? "mono text-[12px] text-chalk" : "flex items-baseline gap-2"}>
-          <span className={compact ? "" : "mono text-2xl text-chalk"}>{score}%</span>
+          <span className={compact ? "" : "metric text-[24px] text-chalk"}>{score}%</span>
           {!compact && <span className="text-[11px] text-fog">confidence</span>}
         </div>
       )}
@@ -166,7 +192,14 @@ export function Sparkline({
   const step = values.length > 1 ? width / (values.length - 1) : width;
   const points = values.map((v, i) => `${(i * step).toFixed(1)},${(height - (v / max) * (height - 4) - 2).toFixed(1)}`);
   return (
-    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="overflow-visible">
+    <svg
+      width={width}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
+      className="max-w-full"
+      aria-hidden
+      focusable="false"
+    >
       <polyline
         points={points.join(" ")}
         fill="none"
@@ -181,9 +214,9 @@ export function Sparkline({
 
 export function KeyValue({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div>
+    <div className="min-w-0">
       <dt className="micro">{label}</dt>
-      <dd className="mt-1 text-[13px] text-mist">{value}</dd>
+      <dd className="mt-1 text-[12.5px] leading-relaxed break-words text-mist">{value}</dd>
     </div>
   );
 }
@@ -198,9 +231,5 @@ export function IncidentLink({ id, title }: { id: string; title?: string | null 
 }
 
 export function SourceTag({ source }: { source: string }) {
-  return (
-    <span className="mono inline-flex items-center gap-1 rounded border border-line bg-void/60 px-1.5 py-0.5 text-[10px] text-fog">
-      {source}
-    </span>
-  );
+  return <span className="chip">{source}</span>;
 }

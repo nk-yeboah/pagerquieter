@@ -50,14 +50,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Sidebar />
 
           <div className="flex min-w-0 flex-1 flex-col">
-            <header className="sticky top-0 z-20 border-b border-line bg-void/90 backdrop-blur">
-              <div className="flex items-center justify-between gap-4 px-4 py-2.5 lg:px-8">
+            <header className="sticky top-0 z-20 border-b border-line bg-void/85 backdrop-blur-md">
+              <div className="mx-auto flex w-full max-w-[1480px] items-center justify-between gap-4 px-4 py-2.5 lg:px-8">
                 <div className="flex min-w-0 items-center gap-3">
                   <span className="lg:hidden">
                     <Brand compact />
                   </span>
                   <span className="hidden items-center gap-2 lg:flex">
-                    <span className="badge border-mint/25 bg-mint/10 text-mint">demo environment</span>
+                    <span className="badge badge-mint">demo environment</span>
                     <span className="micro truncate">synthetic telemetry · 8 services · rolling 24h</span>
                   </span>
                 </div>
@@ -76,7 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </div>
               </div>
 
-              <div className="border-t border-line-soft bg-mint/[0.025] px-4 py-1.5 lg:px-8">
+              <div className="border-t border-line-soft bg-inset px-4 py-1.5 lg:px-8">
                 <p className="mx-auto flex max-w-[1480px] items-start gap-1.5 text-[10px] leading-relaxed text-fog">
                   <svg
                     width="11"
@@ -101,13 +101,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
             <MobileNav />
 
-            <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1480px] flex-1 px-4 py-6 outline-none lg:px-8 lg:py-7">
+            <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1480px] flex-1 px-4 py-5 outline-none lg:px-8 lg:py-8">
               {children}
             </main>
 
-            <footer className="border-t border-line px-4 py-4 text-[10.5px] leading-relaxed text-fog lg:px-8">
-              PagerQuieter is a portfolio demo. Every service, alert and incident below is generated locally from a
-              seeded 24-hour scenario — no real monitoring systems, paging providers or customer data are connected.
+            <footer className="border-t border-line bg-inset px-4 py-4 text-[10.5px] leading-relaxed text-fog lg:px-8">
+              <p className="mx-auto max-w-[1480px]">
+                PagerQuieter is a portfolio demo. Every service, alert and incident below is generated locally from a
+                seeded 24-hour scenario — no real monitoring systems, paging providers or customer data are connected.
+              </p>
             </footer>
           </div>
         </div>

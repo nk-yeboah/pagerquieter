@@ -25,9 +25,7 @@ export default async function SimulatePage({ searchParams }: { searchParams: Sea
     <div className="space-y-5">
       <header>
         <p className="micro">simulation console · synthetic, local, no external systems</p>
-        <h1 className="mt-1 text-[24px] leading-tight font-semibold tracking-tight text-chalk lg:text-[27px]">
-          Run a synthetic incident scenario
-        </h1>
+        <h1 className="type-page mt-1">Run a synthetic incident scenario</h1>
         <p className="mt-1 max-w-3xl text-[13px] leading-relaxed text-fog">
           Each scenario writes a burst of alerts across the last few minutes, then runs the same correlation engine
           used on the seeded day. 7–8 separate pages end up as one incident with one recommended first response.
@@ -55,9 +53,7 @@ export default async function SimulatePage({ searchParams }: { searchParams: Sea
               {runs.map((run) => (
                 <div key={run.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2.5">
                   <span className="mono text-[10px] text-fog">{fmtTime(run.started_at)}</span>
-                  <span className="mono rounded border border-line bg-void/60 px-1.5 py-0.5 text-[9.5px] text-mist">
-                    {run.scenario}
-                  </span>
+                  <span className="chip">{run.scenario}</span>
                   <span className="min-w-0 flex-1 text-[11.5px] leading-relaxed text-mist">{run.summary}</span>
                   {run.incident_id ? (
                     <Link

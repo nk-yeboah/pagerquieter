@@ -6,21 +6,21 @@ export const SEVERITY_META: Record<
 > = {
   critical: {
     label: "Critical",
-    badge: "border-crit/30 bg-crit/10 text-crit",
+    badge: "badge-crit",
     dot: "bg-crit",
     text: "text-crit",
     bar: "bg-crit",
   },
   warning: {
     label: "Warning",
-    badge: "border-warn/30 bg-warn/10 text-warn",
+    badge: "badge-warn",
     dot: "bg-warn",
     text: "text-warn",
     bar: "bg-warn",
   },
   info: {
     label: "Info",
-    badge: "border-info/30 bg-info/10 text-info",
+    badge: "badge-info",
     dot: "bg-info",
     text: "text-info",
     bar: "bg-info",
@@ -28,29 +28,29 @@ export const SEVERITY_META: Record<
 };
 
 export const STATUS_META: Record<IncidentStatus, { label: string; badge: string; dot: string }> = {
-  open: { label: "Open", badge: "border-crit/30 bg-crit/10 text-crit", dot: "bg-crit" },
+  open: { label: "Open", badge: "badge-crit", dot: "bg-crit" },
   acknowledged: {
     label: "Acknowledged",
-    badge: "border-warn/30 bg-warn/10 text-warn",
+    badge: "badge-warn",
     dot: "bg-warn",
   },
   mitigated: {
     label: "Mitigated",
-    badge: "border-info/30 bg-info/10 text-info",
+    badge: "badge-info",
     dot: "bg-info",
   },
   resolved: {
     label: "Resolved",
-    badge: "border-ok/25 bg-ok/10 text-ok",
+    badge: "badge-ok",
     dot: "bg-ok",
   },
 };
 
 export const ALERT_STATUS_META: Record<AlertStatus, { label: string; badge: string }> = {
-  firing: { label: "Firing", badge: "border-crit/30 bg-crit/10 text-crit" },
-  acknowledged: { label: "Acked", badge: "border-warn/30 bg-warn/10 text-warn" },
-  resolved: { label: "Resolved", badge: "border-ok/25 bg-ok/10 text-ok" },
-  suppressed: { label: "Suppressed", badge: "border-line bg-raise text-fog" },
+  firing: { label: "Firing", badge: "badge-crit" },
+  acknowledged: { label: "Acked", badge: "badge-warn" },
+  resolved: { label: "Resolved", badge: "badge-ok" },
+  suppressed: { label: "Suppressed", badge: "badge-neutral" },
 };
 
 const pad = (n: number) => String(n).padStart(2, "0");

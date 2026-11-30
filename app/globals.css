@@ -1,24 +1,64 @@
 @import "tailwindcss";
 
+/* ============================================================
+   PagerQuieter design system — restrained dark SRE console.
+   Every colour, radius and type step below is a token; page and
+   component code should reference these instead of raw values.
+
+   Surfaces  void (page) · panel (card) · raise (elevated) · inset (well)
+   Borders   line-soft (subtle) · line (default) · line-strong (strong)
+   Text      chalk (primary) · mist (secondary) · fog (muted) · inverse
+   Accent    mint / mint-bright (primary action, positive state)
+   Severity  crit · warn · info · ok
+   Radius    --radius-well 6px · --radius-control 8px · --radius-card 12px
+   Spacing   --pad-compact 8px · --pad-standard 12px · --pad-relaxed 16px
+   Type      type-display / type-page / type-section / type-body / type-label
+   ============================================================ */
 @theme {
-  --color-void: #06070a;
-  --color-panel: #0b0d11;
-  --color-raise: #10141a;
-  --color-line: #1d232c;
-  --color-line-soft: #161a21;
-  /* 5.6:1 → 6.4:1 on panel; muted text stays muted but clears AA at 10px. */
-  --color-fog: #8b95a3;
-  --color-mist: #aab4c2;
-  --color-chalk: #e8edf4;
+  /* surfaces */
+  --color-void: #07080b;
+  --color-panel: #0c0f14;
+  --color-raise: #12161d;
+  --color-raise-hover: #171c24;
+  --color-inset: #07090c;
+
+  /* borders */
+  --color-line: #1f252e;
+  --color-line-soft: #161b22;
+  --color-line-strong: #2c3541;
+
+  /* text — fog clears 6.7:1 on panel, mist ~9.5:1, chalk ~16:1 */
+  --color-chalk: #e9eef5;
+  --color-mist: #b3bdcb;
+  --color-fog: #8d97a5;
+  --color-inverse: #05100b;
+
+  /* accent */
   --color-mint: #4fe0a6;
+  --color-mint-bright: #6ff0bb;
   --color-mint-dim: #1b6b51;
+
+  /* severity */
   --color-crit: #ff5f5f;
   --color-warn: #f7b955;
   --color-info: #6bb8ff;
   --color-ok: #4ade80;
 
+  /* radius */
+  --radius-well: 6px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+
+  /* typography */
   --font-sans: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Inter, system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+:root {
+  --pad-compact: 0.5rem;
+  --pad-standard: 0.75rem;
+  --pad-relaxed: 1rem;
+  --pad-block: 1.25rem;
 }
 
 * {
@@ -34,11 +74,6 @@ body {
   color: var(--color-mist);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  background-image:
-    radial-gradient(900px 480px at 78% -12%, rgba(79, 224, 166, 0.07), transparent 70%),
-    radial-gradient(700px 420px at 8% 4%, rgba(107, 184, 255, 0.05), transparent 70%),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.012), transparent 240px);
-  background-repeat: no-repeat;
 }
 
 ::selection {
@@ -50,7 +85,7 @@ body {
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--color-mint);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: 4px;
 }
 
 :where(a, button, summary):focus:not(:focus-visible) {
@@ -60,55 +95,173 @@ body {
 /* thin scrollbars, console feel */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #2a323d transparent;
+  scrollbar-color: var(--color-line-strong) transparent;
 }
 *::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 *::-webkit-scrollbar-thumb {
-  background: #2a323d;
+  background: var(--color-line-strong);
   border-radius: 999px;
 }
 
 @layer components {
+  /* ---------- surfaces ---------- */
   .panel {
-    @apply rounded-xl border border-line bg-panel/85;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.02) inset, 0 18px 40px -32px rgba(0, 0, 0, 0.9);
+    @apply min-w-0 rounded-[var(--radius-card)] border border-line bg-panel;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.025) inset;
+  }
+
+  .panel-raised {
+    @apply min-w-0 rounded-[var(--radius-card)] border border-line bg-raise;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  }
+
+  .well {
+    @apply min-w-0 rounded-[var(--radius-well)] border border-line-soft bg-inset;
   }
 
   .panel-head {
     @apply flex items-center justify-between gap-3 border-b border-line-soft px-4 py-3;
   }
 
+  .panel-foot {
+    @apply border-t border-line-soft px-4 py-2.5 text-[11px] leading-relaxed text-fog;
+  }
+
+  /* ---------- typography ---------- */
   .micro {
-    @apply font-mono text-[10px] uppercase tracking-[0.16em] text-fog;
+    @apply font-mono text-[10px] leading-[1.5] uppercase tracking-[0.16em] text-fog;
   }
 
   .mono {
     @apply font-mono tabular-nums;
   }
 
+  .metric {
+    @apply font-mono leading-none tabular-nums;
+  }
+
+  .type-display {
+    @apply text-[27px] leading-[1.1] font-semibold tracking-[-0.015em] text-chalk lg:text-[32px];
+  }
+
+  .type-page {
+    @apply text-[24px] leading-[1.15] font-semibold tracking-[-0.01em] text-chalk lg:text-[27px];
+  }
+
+  .type-section {
+    @apply text-[13px] leading-snug font-semibold tracking-tight text-chalk;
+  }
+
+  .type-body {
+    @apply text-[12.5px] leading-relaxed text-mist;
+  }
+
+  .type-label {
+    @apply text-[11px] leading-snug text-fog;
+  }
+
+  .code-block {
+    @apply max-w-full overflow-auto rounded-[var(--radius-well)] border border-line bg-inset p-3 font-mono text-[10.5px] leading-relaxed text-fog;
+  }
+
+  /* ---------- buttons ---------- */
   .btn {
-    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-line bg-raise px-3 py-1.5 text-[13px] font-medium text-mist transition-colors hover:border-[#2b333f] hover:bg-[#161b23] hover:text-chalk disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--radius-control)] border border-line bg-raise px-3 py-1.5 text-center text-[12.5px] font-medium text-mist transition-colors select-none;
+  }
+  .btn:hover:not(:disabled) {
+    @apply border-line-strong bg-raise-hover text-chalk;
+  }
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-55;
   }
 
   .btn-primary {
-    @apply border-mint/30 bg-mint/12 text-mint hover:border-mint/50 hover:bg-mint/20 hover:text-mint;
+    @apply border-mint bg-mint font-semibold text-inverse;
+  }
+  .btn-primary:hover:not(:disabled) {
+    @apply border-mint-bright bg-mint-bright text-inverse;
   }
 
   .btn-danger {
-    @apply border-crit/25 bg-crit/10 text-crit hover:border-crit/40 hover:bg-crit/20 hover:text-crit;
+    @apply border-crit/40 bg-crit/10 text-crit;
+  }
+  .btn-danger:hover:not(:disabled) {
+    @apply border-crit/60 bg-crit/20 text-crit;
   }
 
+  /* ---------- badges and status ---------- */
   .badge {
-    @apply inline-flex items-center gap-1.5 rounded-md border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em];
+    @apply inline-flex items-center gap-1.5 rounded-[var(--radius-well)] border px-1.5 py-0.5 font-mono text-[10px] leading-[1.4] font-medium uppercase tracking-[0.08em] whitespace-nowrap;
+  }
+  .badge-crit {
+    @apply border-crit/35 bg-crit/10 text-crit;
+  }
+  .badge-warn {
+    @apply border-warn/35 bg-warn/10 text-warn;
+  }
+  .badge-info {
+    @apply border-info/35 bg-info/10 text-info;
+  }
+  .badge-ok {
+    @apply border-ok/30 bg-ok/10 text-ok;
+  }
+  .badge-mint {
+    @apply border-mint/35 bg-mint/10 text-mint;
+  }
+  .badge-neutral {
+    @apply border-line-strong bg-raise text-mist;
   }
 
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-[var(--radius-well)] border border-line bg-inset px-1.5 py-0.5 font-mono text-[10px] leading-[1.5] tabular-nums text-mist;
+  }
+
+  /* ---------- forms ---------- */
   .field {
-    @apply w-full rounded-lg border border-line bg-void/70 px-2.5 py-1.5 text-[13px] text-chalk outline-none transition-colors placeholder:text-fog focus:border-mint/40 focus:ring-1 focus:ring-mint/20;
+    @apply min-h-9 w-full rounded-[var(--radius-control)] border border-line bg-inset px-2.5 py-1.5 text-[12.5px] text-chalk transition-colors outline-none placeholder:text-fog;
+  }
+  .field:hover:not(:disabled) {
+    @apply border-line-strong;
+  }
+  .field:focus-visible {
+    @apply border-mint/60;
+  }
+  .field:disabled {
+    @apply cursor-not-allowed opacity-60;
   }
 
+  /* ---------- tables ---------- */
+  .data-table {
+    @apply w-full border-collapse text-left text-[11.5px];
+  }
+  .data-table thead th {
+    @apply border-b border-line bg-inset/70 px-4 py-2 font-mono text-[10px] font-medium tracking-[0.14em] whitespace-nowrap text-fog uppercase;
+  }
+  .data-table tbody td {
+    @apply border-b border-line-soft px-4 py-2.5 align-middle text-mist;
+  }
+  .data-table tbody tr {
+    @apply transition-colors;
+  }
+  .data-table tbody tr:hover {
+    @apply bg-raise/50;
+  }
+  .data-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .data-table .num {
+    @apply text-right font-mono tabular-nums;
+  }
+
+  /* ---------- charts ---------- */
+  .chart-body {
+    @apply overflow-x-auto px-3 pt-3 pb-2;
+  }
+
+  /* ---------- misc ---------- */
   .link-quiet {
     @apply text-mist underline decoration-line decoration-dotted underline-offset-4 transition-colors hover:text-chalk hover:decoration-mint/60;
   }
@@ -116,14 +269,21 @@ body {
   .row-hover {
     @apply transition-colors hover:bg-raise/60;
   }
+
+  .nav-scroll {
+    scrollbar-width: none;
+  }
+  .nav-scroll::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @keyframes pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 rgba(255, 95, 95, 0.35);
+    box-shadow: 0 0 0 0 rgba(255, 95, 95, 0.3);
   }
   70% {
-    box-shadow: 0 0 0 6px rgba(255, 95, 95, 0);
+    box-shadow: 0 0 0 5px rgba(255, 95, 95, 0);
   }
   100% {
     box-shadow: 0 0 0 0 rgba(255, 95, 95, 0);
@@ -131,7 +291,7 @@ body {
 }
 
 .live-dot {
-  animation: pulse-ring 2.4s infinite;
+  animation: pulse-ring 3s infinite;
 }
 
 @keyframes shimmer {
@@ -144,7 +304,7 @@ body {
 }
 
 .skeleton {
-  background: linear-gradient(90deg, #10141a 25%, #171c24 37%, #10141a 63%);
+  background: linear-gradient(90deg, var(--color-raise) 25%, var(--color-raise-hover) 37%, var(--color-raise) 63%);
   background-size: 200% 100%;
   animation: shimmer 1.6s linear infinite;
 }
@@ -156,7 +316,7 @@ body {
   left: 0.5rem;
   z-index: 100;
   transform: translateY(-200%);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   border: 1px solid rgba(79, 224, 166, 0.45);
   background: var(--color-panel);
   padding: 0.5rem 0.75rem;
@@ -166,8 +326,9 @@ body {
   transition: transform 0.15s ease;
 }
 
-.skip-link:focus {
+.skip-link:focus-visible {
   transform: translateY(0);
+  outline-offset: 3px;
 }
 
 details > summary {
@@ -176,4 +337,18 @@ details > summary {
 }
 details > summary::-webkit-details-marker {
   display: none;
+}
+
+/* Keep the console calm for anyone who asked the OS to reduce motion. */
+@media (prefers-reduced-motion: reduce) {
+  .live-dot,
+  .skeleton,
+  .animate-pulse,
+  .animate-ping,
+  .animate-spin {
+    animation: none !important;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
 }

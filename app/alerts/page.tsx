@@ -43,32 +43,30 @@ export default async function AlertsPage({ searchParams }: { searchParams: Searc
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="micro">alert feed · raw observability signal</p>
-          <h1 className="mt-1 text-[24px] leading-tight font-semibold tracking-tight text-chalk lg:text-[27px]">
-            Every alert, and what the engine did with it
-          </h1>
+          <h1 className="type-page mt-1">Every alert, and what the engine did with it</h1>
           <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-fog">
             Filter by service, severity, source or incident. Expand a row for the raw payload and correlation
             reason, or link and unlink alerts to override the engine.
           </p>
         </div>
-        <div className="flex gap-2">
-          <div className="panel px-3 py-2">
+        <div className="flex shrink-0 gap-2">
+          <div className="panel px-3.5 py-2.5">
             <p className="micro">matching</p>
-            <p className="mono text-[18px] text-chalk">{alerts.length}</p>
+            <p className="metric mt-1.5 text-[18px] text-chalk">{alerts.length}</p>
           </div>
-          <div className="panel px-3 py-2">
+          <div className="panel px-3.5 py-2.5">
             <p className="micro">grouped</p>
-            <p className="mono text-[18px] text-mint">{grouped}</p>
+            <p className="metric mt-1.5 text-[18px] text-mint">{grouped}</p>
           </div>
-          <div className="panel px-3 py-2">
+          <div className="panel px-3.5 py-2.5">
             <p className="micro">isolated</p>
-            <p className="mono text-[18px] text-fog">{isolated}</p>
+            <p className="metric mt-1.5 text-[18px] text-mist">{isolated}</p>
           </div>
         </div>
       </header>
 
       <Panel>
-        <form method="get" className="grid grid-cols-2 gap-2 px-4 py-3 sm:grid-cols-2 lg:grid-cols-12">
+        <form method="get" aria-label="Filter alerts" className="grid grid-cols-2 gap-2.5 px-4 py-3.5 lg:grid-cols-12">
           <label className="col-span-2 lg:col-span-3">
             <span className="micro mb-1 block">search</span>
             <input
@@ -218,11 +216,11 @@ export default async function AlertsPage({ searchParams }: { searchParams: Searc
                   <span className="pt-0.5 text-[10px] text-fog transition-transform group-open:rotate-90">▸</span>
                 </summary>
 
-                <div className="border-t border-line-soft bg-void/40 px-4 py-3">
+                <div className="border-t border-line-soft bg-inset px-4 py-3">
                   <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
                     <div className="min-w-0">
                       <p className="micro mb-1">raw alert payload</p>
-                      <pre className="max-h-64 max-w-full overflow-auto rounded-md border border-line bg-void/80 p-3 font-mono text-[10.5px] leading-relaxed text-fog">
+                      <pre className="code-block max-h-64">
 {JSON.stringify(
   {
     alert_id: alert.id,
@@ -256,7 +254,7 @@ export default async function AlertsPage({ searchParams }: { searchParams: Searc
                       <div>
                         <p className="micro mb-1">correlation decision</p>
                         {alert.incident_id ? (
-                          <div className="rounded-md border border-line bg-panel p-2.5">
+                          <div className="well p-2.5">
                             <div className="flex items-center justify-between">
                               <Link
                                 href={`/incidents/${alert.incident_id}`}
@@ -271,7 +269,7 @@ export default async function AlertsPage({ searchParams }: { searchParams: Searc
                             <p className="mt-1.5 text-[11px] leading-relaxed text-mist">{alert.correlation_reason}</p>
                           </div>
                         ) : (
-                          <p className="rounded-md border border-line bg-panel p-2.5 text-[11px] text-fog">
+                          <p className="well p-2.5 text-[11px] leading-relaxed text-fog">
                             Not grouped: the engine found no structural signal tying this alert to an open cluster.
                           </p>
                         )}

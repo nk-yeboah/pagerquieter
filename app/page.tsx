@@ -3,7 +3,7 @@ import { acknowledgeIncident } from "@/app/actions";
 import { ActionForm } from "@/components/action-form";
 import { AlertVolumeChart, HorizontalBars, SeverityLegend } from "@/components/charts";
 import { ReplayLiveBanner } from "@/components/replay-panel";
-import { AlertStatusBadge, EmptyState, Panel, PanelHead, SeverityBadge, Stat } from "@/components/ui";
+import { AlertStatusBadge, EmptyState, IncidentStatusBadge, Panel, PanelHead, SeverityBadge, Stat } from "@/components/ui";
 import { fmtDateTime, fmtMinutes, fmtRelative, fmtTime, SEVERITY_META } from "@/lib/format";
 import { getHomeData } from "@/lib/queries";
 import { getReplaySnapshot } from "@/lib/replay";
@@ -44,17 +44,14 @@ export default async function OnCallPage() {
 
   return (
     <div className="space-y-5">
-      <section className="panel relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(700px_220px_at_85%_-20%,rgba(79,224,166,0.10),transparent_70%)]" />
-        <div className="relative grid gap-5 p-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:p-6">
+      <section className="panel overflow-hidden">
+        <div className="grid gap-5 p-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:p-6">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="badge border-mint/25 bg-mint/10 text-mint">on-call console</span>
+              <span className="badge badge-mint">on-call console</span>
               <span className="mono text-[10px] text-fog">{fmtDateTime(new Date(anchor).toISOString())}</span>
             </div>
-            <h1 className="mt-3 text-[28px] leading-[1.1] font-semibold tracking-tight text-chalk lg:text-[34px]">
-              Signal, not noise.
-            </h1>
+            <h1 className="type-display mt-3">Signal, not noise.</h1>
             <p className="mt-2.5 max-w-xl text-[13.5px] leading-relaxed text-mist">
               PagerQuieter groups related alerts into one incident using service dependencies, release tags, error
               signatures and time proximity. Each incident shows which alerts belong together, the evidence behind its
@@ -103,7 +100,7 @@ export default async function OnCallPage() {
             </div>
           </div>
 
-          <div className="relative rounded-xl border border-crit/25 bg-crit/[0.05] p-4">
+          <div className="relative rounded-[var(--radius-control)] border border-crit/30 bg-crit/[0.05] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="mono text-[9.5px] uppercase tracking-[0.14em] text-crit/90">
                 {active ? "active incident" : "most recent incident"}
@@ -132,7 +129,7 @@ export default async function OnCallPage() {
               </div>
             </div>
 
-            <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-crit/25">
+            <div aria-hidden className="mt-3 flex h-2 overflow-hidden rounded-full bg-crit/25">
               <span className="h-full w-[4%] rounded-full bg-mint" />
             </div>
             <div className="mt-1.5 flex items-center justify-between">
@@ -166,7 +163,7 @@ export default async function OnCallPage() {
                 <span className="micro text-crit">needs attention</span>
               </span>
               <SeverityBadge severity={active.severity} />
-              <span className="badge border-warn/30 bg-warn/10 text-warn">{active.status}</span>
+              <IncidentStatusBadge status={active.status} />
               <span className="mono text-[10.5px] text-fog">
                 {active.id} · started {fmtRelative(active.started_at, anchor)} · {fmtTime(active.started_at)} UTC
               </span>
@@ -182,10 +179,7 @@ export default async function OnCallPage() {
 
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
               {active.affected_services.map((service) => (
-                <span
-                  key={service}
-                  className="mono rounded border border-line bg-void/60 px-1.5 py-0.5 text-[10.5px] text-mist"
-                >
+                <span key={service} className="chip text-[10.5px]">
                   {service}
                 </span>
               ))}
@@ -262,7 +256,7 @@ export default async function OnCallPage() {
         </div>
       </Panel>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
         <Stat
           label="Alerts · 24h"
           value={stats.alerts24h}
@@ -272,6 +266,7 @@ export default async function OnCallPage() {
           label="Pages prevented · 24h"
           value={stats.pagesPrevented24h}
           tone="mint"
+          emphasis
           hint={`${stats.pagesSent24h} pages actually sent`}
         />
         <Stat
@@ -289,6 +284,7 @@ export default async function OnCallPage() {
           value={`${stats.noiseScore}`}
           tone={stats.noiseScore >= 70 ? "mint" : "warn"}
           hint={`${stats.noiseScore}% of would-be pages were duplicates`}
+          className="col-span-2 xl:col-span-1"
         />
       </div>
 
@@ -299,7 +295,7 @@ export default async function OnCallPage() {
             subtitle="Every alert the engine saw, stacked by severity"
             action={<SeverityLegend />}
           />
-          <div className="px-3 pt-3 pb-2">
+          <div className="chart-body">
             <AlertVolumeChart data={data.hourly} />
           </div>
           <div className="grid grid-cols-3 divide-x divide-line-soft border-t border-line-soft">
@@ -383,7 +379,9 @@ export default async function OnCallPage() {
                     {alert.incident_id ? ` · grouped into ${alert.incident_id}` : " · isolated"}
                   </p>
                 </div>
-                <AlertStatusBadge status={alert.status} />
+                <span className="hidden shrink-0 sm:block">
+                  <AlertStatusBadge status={alert.status} />
+                </span>
               </div>
             ))}
           </div>
@@ -405,14 +403,18 @@ export default async function OnCallPage() {
           <Panel>
             <PanelHead title="Recently resolved" subtitle="Grouped incidents that closed" />
             {data.recentIncidents.length === 0 ? (
-              <p className="px-4 py-6 text-[12px] text-fog">No resolved incidents yet.</p>
+              <EmptyState
+                compact
+                title="No resolved incidents yet"
+                description="Closed incidents appear here with their suppression counts."
+              />
             ) : (
               <div className="divide-y divide-line-soft">
                 {data.recentIncidents.slice(0, 3).map((incident) => (
                   <Link key={incident.id} href={`/incidents/${incident.id}`} className="row-hover block px-4 py-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="mono text-[10.5px] text-fog">{incident.id}</span>
-                      <span className="mono text-[10px] text-ok">resolved</span>
+                      <span className="badge badge-ok">resolved</span>
                     </div>
                     <p className="mt-0.5 truncate text-[12px] text-mist">{incident.title}</p>
                     <p className="text-[10px] text-fog">

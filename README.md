@@ -107,7 +107,7 @@ Confidence never reaches 100: correlation is evidence, not proof, and a human ow
 
 ## Screenshots
 
-All captures are from the live demo at 1440 px wide, starting from the clean seeded baseline (123 alerts, 3 incidents, INC-2041 active).
+All captures are taken in a 1440 px desktop browser, starting from the clean seeded baseline (123 alerts, 3 incidents, 53 correlated alerts, 50 pages prevented, INC-2041 active).
 
 ### Home dashboard
 
@@ -129,7 +129,7 @@ All captures are from the live demo at 1440 px wide, starting from the clean see
 
 ![Replay of the database outage: eight alerts correlated into one incident](docs/screenshots/replay-demo.gif)
 
-A recorded 14-minute database outage is replayed as eight alerts. The capture is retimed for presentation; the alert sequence, correlation decisions, and final result are unchanged.
+A recorded 14-minute database outage is replayed as eight alerts. The replay itself runs for 25 seconds; this GIF was captured headlessly at 1440 px and retimed to about 20 seconds for presentation (the headless run takes longer than the nominal duration). The alert sequence, similarity scores, cluster decisions and final result are unchanged.
 
 Eight alerts from five services arrive one at a time. The first two are held below the threshold, the third opens INC-2044, and the rest join it: *“8 alerts correlated into 1 incident. 7 duplicate pages suppressed.”*
 

@@ -14,10 +14,10 @@ const SEVERITY_DOT: Record<string, string> = {
 };
 
 const DECISION_META: Record<ReplayDecision, { label: string; className: string }> = {
-  anchor: { label: "anchor · opens group", className: "border-line bg-void/60 text-fog" },
-  holding: { label: "holding · below threshold", className: "border-warn/30 bg-warn/10 text-warn" },
-  threshold: { label: "threshold reached · incident opened", className: "border-mint/40 bg-mint/10 text-mint" },
-  joined: { label: "joined incident", className: "border-mint/25 bg-mint/[0.07] text-mint" },
+  anchor: { label: "anchor · opens group", className: "badge-neutral" },
+  holding: { label: "holding · below threshold", className: "badge-warn" },
+  threshold: { label: "threshold reached · incident opened", className: "badge-mint" },
+  joined: { label: "joined incident", className: "badge-mint" },
 };
 
 const seconds = (ms: number) => `${(Math.max(0, ms) / 1000).toFixed(1)}s`;
@@ -164,8 +164,8 @@ function Counters({ snapshot }: { snapshot: ReplaySnapshot }) {
     <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line-soft sm:grid-cols-4">
       {items.map((item) => (
         <div key={item.label} className="bg-panel px-3 py-2">
-          <p className="micro leading-tight">{item.label}</p>
-          <p className={`mono mt-1 text-[20px] leading-none ${item.tone}`}>{item.value}</p>
+          <p className="micro min-h-8 leading-tight">{item.label}</p>
+          <p className={`mono mt-0.5 text-[20px] leading-none ${item.tone}`}>{item.value}</p>
         </div>
       ))}
     </div>
@@ -179,18 +179,12 @@ function FeedRow({ step }: { step: ReplayStep }) {
   return (
     <li className="px-3 py-2.5 sm:px-4">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="mono w-8 shrink-0 text-[10px] text-fog">+{Math.round(step.arrivalMs / 1000)}s</span>
-        <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${SEVERITY_DOT[step.severity] ?? "bg-info"}`} />
-        <span className="mono text-[10.5px] text-mist">{step.service}</span>
+        <span className="mono w-9 shrink-0 text-right text-[10px] text-fog">+{Math.round(step.arrivalMs / 1000)}s</span>
+        <span aria-hidden className={`h-1.5 w-1.5 shrink-0 rounded-full ${SEVERITY_DOT[step.severity] ?? "bg-info"}`} />
+        <span className="mono shrink-0 text-[10.5px] text-mist">{step.service}</span>
         <span className="min-w-0 flex-1 truncate text-[12px] text-chalk">{step.title}</span>
-        <span className="mono shrink-0 rounded border border-line bg-void/60 px-1.5 py-0.5 text-[9.5px] text-mist">
-          {step.eval.score}/100
-        </span>
-        <span
-          className={`mono shrink-0 rounded border px-1.5 py-0.5 text-[9px] uppercase tracking-[0.06em] ${decision.className}`}
-        >
-          {decision.label}
-        </span>
+        <span className="chip shrink-0 text-[9.5px]">{step.eval.score}/100</span>
+        <span className={`badge ${decision.className} shrink-0`}>{decision.label}</span>
       </div>
 
       <p className="mt-1 text-[10.5px] leading-relaxed text-fog">{step.eval.explanation}</p>
@@ -198,12 +192,9 @@ function FeedRow({ step }: { step: ReplayStep }) {
       {signals.length > 0 ? (
         <div className="mt-1 flex flex-wrap gap-1">
           {signals.map((signal) => (
-            <span
-              key={`${step.index}-${signal.label}`}
-              className="rounded border border-line bg-void/50 px-1.5 py-0.5 font-mono text-[9.5px] text-fog"
-            >
+            <span key={`${step.index}-${signal.label}`} className="chip text-[9.5px] text-fog">
               {signal.label}
-              <span className="ml-1 text-mint">+{signal.points}</span>
+              <span className="text-mint">+{signal.points}</span>
             </span>
           ))}
         </div>
@@ -221,15 +212,13 @@ export function ReplayPanel({ initial, compact = false }: { initial: ReplaySnaps
 
   return (
     <section className="panel overflow-hidden border-mint/20" aria-live="polite">
-      <div className="pointer-events-none relative border-b border-line-soft bg-[radial-gradient(520px_140px_at_12%_-30%,rgba(79,224,166,0.10),transparent_70%)] px-4 py-3">
+      <div className="relative border-b border-line-soft bg-inset px-4 py-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <p className="micro">incident replay</p>
-              <span className="mono rounded border border-line bg-void/60 px-1.5 py-0.5 text-[9.5px] text-fog">
-                deterministic · {seconds(snapshot.durationMs)}
-              </span>
-              <span className="mono rounded border border-line bg-void/60 px-1.5 py-0.5 text-[9.5px] text-fog">
+              <span className="chip text-[9.5px]">deterministic · {seconds(snapshot.durationMs)}</span>
+              <span className="chip text-[9.5px]">
                 {snapshot.total} alerts · 5 services
               </span>
             </div>
@@ -256,7 +245,9 @@ export function ReplayPanel({ initial, compact = false }: { initial: ReplaySnaps
         </div>
 
         {error ? (
-          <p className="mt-2 rounded border border-crit/30 bg-crit/[0.07] px-2 py-1.5 text-[11px] text-crit">⚠ {error}</p>
+          <p role="alert" className="mt-2 rounded-[var(--radius-well)] border border-crit/30 bg-crit/[0.07] px-2 py-1.5 text-[11px] text-crit">
+            ⚠ {error}
+          </p>
         ) : null}
       </div>
 
@@ -282,7 +273,7 @@ export function ReplayPanel({ initial, compact = false }: { initial: ReplaySnaps
         {!compact ? <Counters snapshot={snapshot} /> : null}
 
         {snapshot.incident ? (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-mint/25 bg-mint/[0.06] px-3 py-2.5">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[var(--radius-control)] border border-mint/30 bg-mint/[0.06] px-3 py-2.5">
             <div className="min-w-0">
               <p className="micro text-mint/80">incident opened · alerts moved into it</p>
               <p className="mt-0.5 text-[12.5px] leading-snug text-chalk">
@@ -300,19 +291,21 @@ export function ReplayPanel({ initial, compact = false }: { initial: ReplaySnaps
         ) : null}
 
         {!compact && snapshot.steps.length > 0 ? (
-          <div className="overflow-hidden rounded-lg border border-line">
-            <div className="flex items-center justify-between border-b border-line-soft bg-void/40 px-3 py-1.5">
+                      <div className="overflow-hidden rounded-[var(--radius-control)] border border-line">
+            <div className="flex items-center justify-between border-b border-line-soft bg-inset px-3 py-1.5">
               <p className="micro">live correlation feed</p>
               <p className="mono text-[9.5px] text-fog">alert → signals → similarity → cluster decision</p>
             </div>
-            <ul className="max-h-[360px] divide-y divide-line-soft overflow-y-auto">
+            <ul className="max-h-[360px] divide-y divide-line-soft overflow-x-hidden overflow-y-auto">
               {snapshot.steps.filter((step) => step.committed).map((step) => (
                 <FeedRow key={step.index} step={step} />
               ))}
               {nextStep ? (
                 <li className="flex items-center gap-2 px-3 py-2.5 sm:px-4">
-                  <span className="mono w-8 shrink-0 text-[10px] text-fog">+{Math.round(nextStep.arrivalMs / 1000)}s</span>
-                  <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-mint/60" />
+                  <span className="mono w-9 shrink-0 text-right text-[10px] text-fog">
+                    +{Math.round(nextStep.arrivalMs / 1000)}s
+                  </span>
+                  <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-mint/60" />
                   <span className="mono text-[10.5px] text-fog">{nextStep.service}</span>
                   <span className="text-[11.5px] text-fog">waiting for the next alert…</span>
                 </li>
@@ -322,16 +315,12 @@ export function ReplayPanel({ initial, compact = false }: { initial: ReplaySnaps
         ) : null}
 
         {snapshot.summary ? (
-          <div className="rounded-lg border border-mint/30 bg-mint/[0.07] px-3 py-3">
-            <p className="micro text-mint/80">replay summary</p>
-            <p className="mt-1 text-[13px] leading-relaxed text-chalk">{snapshot.summary}</p>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <span className="mono rounded border border-line bg-void/50 px-1.5 py-0.5 text-[10px] text-fog">
-                1 primary page sent
-              </span>
-              <span className="mono rounded border border-line bg-void/50 px-1.5 py-0.5 text-[10px] text-fog">
-                25s playback · 14-minute recorded window
-              </span>
+          <div className="rounded-[var(--radius-control)] border border-mint/40 bg-mint/[0.08] px-3.5 py-3">
+            <p className="micro text-mint">replay result</p>
+            <p className="mt-1.5 text-[14px] leading-relaxed font-medium text-chalk">{snapshot.summary}</p>
+            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+              <span className="chip text-[10px]">1 primary page sent</span>
+              <span className="chip text-[10px]">25s playback · 14-minute recorded window</span>
               {snapshot.incident ? (
                 <Link href={`/incidents/${snapshot.incident.id}`} className="mono text-[10.5px] text-info hover:text-chalk">
                   review {snapshot.incident.id} →
@@ -391,8 +380,8 @@ export function ReplayLiveBanner({ initial }: { initial: ReplaySnapshot }) {
           { label: "duplicate alerts suppressed", value: snapshot.counters.duplicatesSuppressed, tone: "text-mint" },
         ].map((item) => (
           <div key={item.label} className="bg-panel px-4 py-2.5">
-            <p className="micro leading-tight">{item.label}</p>
-            <p className={`mono mt-1 text-[22px] leading-none ${item.tone}`}>{item.value}</p>
+            <p className="micro min-h-8 leading-tight">{item.label}</p>
+            <p className={`mono mt-0.5 text-[22px] leading-none ${item.tone}`}>{item.value}</p>
           </div>
         ))}
       </div>

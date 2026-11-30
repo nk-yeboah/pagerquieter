@@ -12,9 +12,9 @@ export const metadata: Metadata = {
 };
 
 const STATUS_LABEL: Record<ServiceHealth["status"], { label: string; className: string; dot: string }> = {
-  critical: { label: "critical", className: "border-crit/30 bg-crit/10 text-crit", dot: "bg-crit" },
-  degraded: { label: "degraded", className: "border-warn/30 bg-warn/10 text-warn", dot: "bg-warn" },
-  healthy: { label: "healthy", className: "border-ok/25 bg-ok/10 text-ok", dot: "bg-ok" },
+  critical: { label: "critical", className: "badge-crit", dot: "bg-crit" },
+  degraded: { label: "degraded", className: "badge-warn", dot: "bg-warn" },
+  healthy: { label: "healthy", className: "badge-ok", dot: "bg-ok" },
 };
 
 const NODE_POS: Record<string, { x: number; y: number }> = {
@@ -38,8 +38,8 @@ function DependencyMap({
   const byName = new Map(services.map((s) => [s.name, s]));
   const W = 890;
   const H = 340;
-  const nodeW = 138;
-  const nodeH = 42;
+  const nodeW = 150;
+  const nodeH = 44;
   const center = (name: string) => {
     const pos = NODE_POS[name];
     return { x: pos.x + nodeW / 2, y: pos.y + nodeH / 2 };
@@ -87,9 +87,14 @@ function DependencyMap({
         if (!pos) return null;
         const status = STATUS_LABEL[service.status];
         const stroke =
-          service.status === "critical" ? "#ff5f5f" : service.status === "degraded" ? "#f7b955" : "#2a3944";
+          service.status === "critical"
+            ? "var(--color-crit)"
+            : service.status === "degraded"
+              ? "var(--color-warn)"
+              : "var(--color-line-strong)";
         return (
           <g key={service.name}>
+            <title>{`${service.name} · ${service.tier} · ${service.status} · ${service.alerts_24h} alerts`}</title>
             <rect
               x={pos.x}
               y={pos.y}
@@ -101,21 +106,27 @@ function DependencyMap({
               strokeOpacity={service.status === "healthy" ? 0.7 : 0.9}
             />
             <circle
-              cx={pos.x + 12}
+              cx={pos.x + 11}
               cy={pos.y + 14}
               r="3"
-              fill={service.status === "critical" ? "#ff5f5f" : service.status === "degraded" ? "#f7b955" : "#4ade80"}
+              fill={
+                service.status === "critical"
+                  ? "var(--color-crit)"
+                  : service.status === "degraded"
+                    ? "var(--color-warn)"
+                    : "var(--color-ok)"
+              }
             />
             <text
-              x={pos.x + 22}
+              x={pos.x + 20}
               y={pos.y + 18}
-              fontSize="10.5"
+              fontSize="10"
               fill="var(--color-chalk)"
               fontFamily="var(--font-mono)"
             >
               {service.name}
             </text>
-            <text x={pos.x + 12} y={pos.y + 32} fontSize="8.5" fill="var(--color-fog)" fontFamily="var(--font-mono)">
+            <text x={pos.x + 11} y={pos.y + 32} fontSize="8.5" fill="var(--color-fog)" fontFamily="var(--font-mono)">
               {service.tier} · {status.label} · {service.alerts_24h} alerts
             </text>
           </g>
@@ -140,14 +151,14 @@ function DependencyMap({
           shared async dependency
         </text>
         <path
-          d="M 434 276 Q 480 250 552 292"
+          d="M 446 276 Q 490 252 552 292"
           fill="none"
           stroke="var(--color-line)"
           strokeDasharray="4 3"
           markerEnd="url(#arrow)"
         />
         <path
-          d="M 178 276 Q 300 230 552 296"
+          d="M 190 276 Q 300 232 552 296"
           fill="none"
           stroke="var(--color-line)"
           strokeDasharray="4 3"
@@ -171,22 +182,20 @@ export default async function ServicesPage() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="micro">service catalogue · dependency-aware</p>
-          <h1 className="mt-1 text-[24px] leading-tight font-semibold tracking-tight text-chalk lg:text-[27px]">
-            Service health
-          </h1>
+          <h1 className="type-page mt-1">Service health</h1>
           <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-fog">
             Status derived from alerts firing in the last hour, plus the dependency edges the correlation engine uses
             to explain cross-service incidents.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex shrink-0 gap-2">
           {(["critical", "degraded", "healthy"] as const).map((status) => (
-            <div key={status} className="panel px-3 py-2">
+            <div key={status} className="panel px-3.5 py-2.5">
               <p className="micro flex items-center gap-1.5">
-                <span className={`h-1.5 w-1.5 rounded-full ${STATUS_LABEL[status].dot}`} />
+                <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${STATUS_LABEL[status].dot}`} />
                 {status}
               </p>
-              <p className="mono text-[18px] text-chalk">{counts[status]}</p>
+              <p className="metric mt-1.5 text-[18px] text-chalk">{counts[status]}</p>
             </div>
           ))}
         </div>
@@ -205,7 +214,7 @@ export default async function ServicesPage() {
           {services.map((service) => {
             const status = STATUS_LABEL[service.status];
             return (
-              <div key={service.id} className="rounded-lg border border-line bg-void/40 px-2.5 py-2">
+              <div key={service.id} className="well px-2.5 py-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="mono text-[11.5px] text-chalk">{service.name}</span>
                   <span className={`badge ${status.className}`}>
@@ -222,7 +231,7 @@ export default async function ServicesPage() {
             );
           })}
         </div>
-        <div className="border-t border-line-soft px-4 py-2.5 text-[11px] leading-relaxed text-fog">
+        <div className="panel-foot">
           Shared dependencies are the strongest correlation signal: when checkout-api, payments-service and
           inventory-service degrade together, database-primary is the common edge.
         </div>
@@ -241,22 +250,27 @@ export default async function ServicesPage() {
             const saturationPct = Math.min(100, service.saturation);
             return (
               <Panel key={service.id} className="flex flex-col">
-                <div className="flex flex-wrap items-start justify-between gap-2 px-4 pt-3.5">
+                <div className="flex items-start justify-between gap-2 px-4 pt-3.5">
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <h2 className="mono truncate text-[13.5px] text-chalk">{service.name}</h2>
+                    <h2 className="mono truncate text-[13px] text-chalk">{service.name}</h2>
+                    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className={`badge ${status.className}`}>
-                        <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} />
+                        <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${status.dot}`} />
                         {status.label}
                       </span>
-                    </div>
-                    <p className="mt-0.5 text-[11px] text-fog">
-                      {service.tier} · {service.owner_team}
+                      <span className="text-[11px] text-fog">
+                        {service.tier} · {service.owner_team}
+                      </span>
                     </p>
-                    <p className="mt-1 text-[11.5px] leading-snug text-mist">{service.description}</p>
+                    <p className="mt-1.5 text-[11.5px] leading-snug text-mist">{service.description}</p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <Sparkline values={service.trend} color={service.status === "healthy" ? "var(--color-mint)" : "var(--color-warn)"} />
+                    <Sparkline
+                      values={service.trend}
+                      width={72}
+                      height={26}
+                      color={service.status === "healthy" ? "var(--color-mint)" : "var(--color-warn)"}
+                    />
                     <p className="mono text-[9px] text-fog">alerts / 2h</p>
                   </div>
                 </div>
@@ -284,14 +298,7 @@ export default async function ServicesPage() {
                     <span className="mono text-[10px] text-fog">no internal dependencies</span>
                   ) : (
                     service.dependencies.map((dep) => (
-                      <span
-                        key={dep}
-                        className={`mono rounded border px-1.5 py-0.5 text-[9.5px] ${
-                          dep.startsWith("queue:")
-                            ? "border-line bg-void/60 text-fog"
-                            : "border-line bg-void/60 text-mist"
-                        }`}
-                      >
+                      <span key={dep} className={`chip text-[9.5px] ${dep.startsWith("queue:") ? "text-fog" : ""}`}>
                         → {dep}
                       </span>
                     ))
@@ -328,14 +335,15 @@ export default async function ServicesPage() {
       <Panel>
         <PanelHead title="Recent service activity" subtitle="Firing alerts now in scope" />
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left">
+          <table className="data-table min-w-[720px]">
             <thead>
-              <tr className="border-b border-line-soft">
-                {["service", "status", "firing", "24h alerts", "open incident", "last alert"].map((header) => (
-                  <th key={header} scope="col" className="micro px-4 py-2 font-normal">
-                    {header}
-                  </th>
-                ))}
+              <tr>
+                <th scope="col">service</th>
+                <th scope="col">status</th>
+                <th scope="col" className="num">firing</th>
+                <th scope="col" className="num">24h alerts</th>
+                <th scope="col">open incident</th>
+                <th scope="col" className="text-right">last alert</th>
               </tr>
             </thead>
             <tbody>
@@ -343,14 +351,16 @@ export default async function ServicesPage() {
                 .slice()
                 .sort((a, b) => b.firing_alerts - a.firing_alerts)
                 .map((service) => (
-                  <tr key={service.id} className="border-b border-line-soft last:border-0">
-                    <td className="mono px-4 py-2 text-[11.5px] text-mist">{service.name}</td>
-                    <td className="px-4 py-2">
-                      <span className={`badge ${STATUS_LABEL[service.status].className}`}>{service.status}</span>
+                  <tr key={service.id}>
+                    <td className="mono">{service.name}</td>
+                    <td>
+                      <span className={`badge ${STATUS_LABEL[service.status].className}`}>
+                        {service.status}
+                      </span>
                     </td>
-                    <td className="mono px-4 py-2 text-[11.5px] text-chalk">{service.firing_alerts}</td>
-                    <td className="mono px-4 py-2 text-[11.5px] text-mist">{service.alerts_24h}</td>
-                    <td className="px-4 py-2 text-[11.5px]">
+                    <td className="num text-chalk">{service.firing_alerts}</td>
+                    <td className="num">{service.alerts_24h}</td>
+                    <td>
                       {service.open_incidents.length ? (
                         <Link href={`/incidents/${service.open_incidents[0].id}`} className="mono text-info hover:text-chalk">
                           {service.open_incidents[0].id}
@@ -359,7 +369,7 @@ export default async function ServicesPage() {
                         <span className="text-fog">—</span>
                       )}
                     </td>
-                    <td className="mono px-4 py-2 text-[11px] text-fog">
+                    <td className="mono text-right text-[11px] text-fog">
                       {service.last_alert_at ? `${fmtTime(service.last_alert_at)} UTC` : "—"}
                     </td>
                   </tr>
@@ -376,7 +386,7 @@ export default async function ServicesPage() {
             {["database-primary", "queue:notifications", "cdn-edge"].map((dep) => {
               const dependents = services.filter((s) => s.dependencies.includes(dep));
               return (
-                <div key={dep} className="rounded-md border border-line bg-void/40 px-3 py-2">
+                <div key={dep} className="well px-3 py-2">
                   <div className="flex items-center justify-between">
                     <span className="mono text-[11px] text-mist">{dep}</span>
                     <span className="mono text-[10px] text-fog">{dependents.length} dependents</span>
@@ -406,7 +416,12 @@ export default async function ServicesPage() {
                 </Link>
               ))}
             {services.every((s) => s.open_incidents.length === 0) ? (
-              <p className="px-4 py-6 text-[12px] text-fog">No open incidents across the catalogue.</p>
+              <EmptyState
+                compact
+                icon="check"
+                title="No open incidents"
+                description="Every service in the catalogue is quiet right now."
+              />
             ) : null}
           </div>
         </Panel>

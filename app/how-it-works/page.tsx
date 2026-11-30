@@ -158,10 +158,9 @@ export default async function HowItWorksPage() {
 
   return (
     <div className="space-y-5">
-      <header className="panel relative overflow-hidden p-5 lg:p-7">
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-mint/40 to-transparent" />
+      <header className="panel overflow-hidden p-5 lg:p-7">
         <p className="micro">project overview · method, not magic</p>
-        <h1 className="mt-2 max-w-3xl text-[26px] leading-tight font-semibold tracking-tight text-chalk lg:text-[34px]">
+        <h1 className="type-display mt-2 max-w-3xl">
           The pager is not the problem. The 27 alerts behind it are.
         </h1>
         <p className="mt-3 max-w-3xl text-[13.5px] leading-relaxed text-mist">
@@ -171,17 +170,17 @@ export default async function HowItWorksPage() {
           alerts as one event with one explanation and one action.
         </p>
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-lg border border-line bg-void/40 px-3 py-2.5">
+          <div className="well px-3 py-2.5">
             <p className="micro">in the last 24 hours</p>
             <p className="mono mt-1 text-[20px] text-chalk">{analytics.totals.alerts} alerts</p>
             <p className="text-[10.5px] text-fog">{summary.total} seeded across the demo timeline</p>
           </div>
-          <div className="rounded-lg border border-line bg-void/40 px-3 py-2.5">
+          <div className="well px-3 py-2.5">
             <p className="micro">grouped into</p>
             <p className="mono mt-1 text-[20px] text-mint">{analytics.totals.incidents} incidents</p>
             <p className="text-[10.5px] text-fog">each with one primary page</p>
           </div>
-          <div className="rounded-lg border border-line bg-void/40 px-3 py-2.5">
+          <div className="well px-3 py-2.5">
             <p className="micro">duplicate pages suppressed</p>
             <p className="mono mt-1 text-[20px] text-mint">{analytics.totals.pagesPrevented}</p>
             <p className="text-[10.5px] text-fog">backed by one notification row each</p>
@@ -194,7 +193,7 @@ export default async function HowItWorksPage() {
           <a
             key={href}
             href={href}
-            className="mono rounded-full border border-line bg-panel px-2.5 py-1 text-[10.5px] text-fog transition-colors hover:border-mint/30 hover:text-mint"
+            className="mono rounded-[var(--radius-well)] border border-line bg-panel px-2.5 py-1 text-[10.5px] text-fog transition-colors hover:border-mint/40 hover:text-mint"
           >
             {label}
           </a>
@@ -222,13 +221,13 @@ export default async function HowItWorksPage() {
             <a
               href="https://pagerquieter-s2tbpe-preview.freebuff.site"
               rel="noreferrer"
-              className="mono inline-flex items-center gap-1.5 rounded border border-mint/25 bg-mint/[0.06] px-2.5 py-1.5 text-[10.5px] text-mint transition-colors hover:border-mint/50 hover:bg-mint/10"
+              className="mono inline-flex items-center gap-1.5 rounded-[var(--radius-well)] border border-mint/30 bg-mint/[0.07] px-2.5 py-1.5 text-[10.5px] text-mint transition-colors hover:border-mint/50 hover:bg-mint/10"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-mint" aria-hidden />
               live demo · pagerquieter-s2tbpe-preview.freebuff.site ↗
             </a>
           </div>
-          <div className="rounded-lg border border-line bg-void/40 p-3">
+          <div className="well p-3">
             <p className="micro">what it is not</p>
             <ul className="mt-1.5 space-y-1 text-[11px] leading-relaxed text-fog">
               <li>· Not a real monitoring or paging system.</li>
@@ -261,7 +260,7 @@ export default async function HowItWorksPage() {
             ].map((tag) => (
               <span
                 key={tag}
-                className="mono rounded-full border border-line bg-void/50 px-2 py-0.5 text-[9.5px] text-fog"
+                className="chip text-[9.5px]"
               >
                 {tag}
               </span>
@@ -350,7 +349,7 @@ export default async function HowItWorksPage() {
               },
             ].map((layer, index) => (
               <div key={layer.title} className="contents">
-                <div className="rounded-lg border border-line bg-void/40 p-3">
+                <div className="well p-3">
                   <p className="mono text-[10px] text-mint">{String(index + 1).padStart(2, "0")}</p>
                   <p className="mt-1 text-[12px] font-medium text-chalk">{layer.title}</p>
                   <p className="mt-1 text-[10.5px] leading-relaxed text-fog">{layer.body}</p>
@@ -373,7 +372,7 @@ export default async function HowItWorksPage() {
               ["Explainability", "Signal weights, confidence breakdown and evidence rows are stored and rendered."],
               ["No external calls", "No AI API, no monitoring API, no credentials at runtime."],
             ].map(([title, body]) => (
-              <div key={title} className="rounded-md border border-line-soft bg-void/30 px-2.5 py-2">
+              <div key={title} className="well px-2.5 py-2">
                 <p className="micro">{title}</p>
                 <p className="mt-1 text-[10.5px] leading-relaxed text-fog">{body}</p>
               </div>
@@ -389,28 +388,26 @@ export default async function HowItWorksPage() {
             subtitle="Scores are additive, clamped to 100, and shown on every alert row"
           />
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-left">
+            <table className="data-table min-w-[560px]">
               <thead>
-                <tr className="border-b border-line-soft">
-                  {["signal", "weight", "example"].map((header) => (
-                    <th key={header} scope="col" className="micro px-4 py-2 font-normal">
-                      {header}
-                    </th>
-                  ))}
+                <tr>
+                  <th scope="col">signal</th>
+                  <th scope="col" className="num">weight</th>
+                  <th scope="col">example</th>
                 </tr>
               </thead>
               <tbody>
                 {SIGNALS.map((signal) => (
-                  <tr key={signal.signal} className="border-b border-line-soft last:border-0">
-                    <td className="px-4 py-2 text-[11.5px] text-chalk">{signal.signal}</td>
-                    <td className="mono px-4 py-2 text-[11px] text-mint">+{signal.weight}</td>
-                    <td className="px-4 py-2 text-[11px] leading-snug text-fog">{signal.example}</td>
+                  <tr key={signal.signal}>
+                    <td className="text-chalk">{signal.signal}</td>
+                    <td className="num text-mint">+{signal.weight}</td>
+                    <td className="text-[11px] leading-snug text-fog">{signal.example}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <div className="border-t border-line-soft px-4 py-3">
+          <div className="panel-foot">
             <p className="text-[11px] leading-relaxed text-fog">
               Timing alone can never group alerts: without a structural signal the score is capped at 40 and the
               alert stays isolated. Alerts with canary, staging or synthetic tags are excluded from clustering
@@ -423,7 +420,7 @@ export default async function HowItWorksPage() {
           <Panel>
             <PanelHead title="Page math" subtitle="How “pages prevented” is counted" />
             <div className="space-y-3 px-4 py-4">
-              <div className="rounded-lg border border-line bg-void/50 p-3 font-mono text-[11px] leading-relaxed text-mist">
+              <div className="code-block text-[11px] text-mist">
                 alerts_linked_to_incident
                 <br />
                 <span className="text-fog">−</span> 1 primary page
@@ -436,7 +433,7 @@ export default async function HowItWorksPage() {
                 the metric is auditable rather than a rounding of alert counts. Info-level alerts are suppressed
                 below the paging threshold and never count as prevented duplicates.
               </p>
-              <div className="rounded-lg border border-mint/20 bg-mint/[0.05] p-3">
+              <div className="rounded-[var(--radius-control)] border border-mint/25 bg-mint/[0.06] p-3">
                 <p className="micro text-mint/80">example from the live seed</p>
                 <p className="mt-1 text-[11.5px] leading-relaxed text-mist">
                   INC-2041 links 27 alerts from 7 services and 7 sources. One page reaches the phone; 26 are
@@ -537,7 +534,7 @@ export default async function HowItWorksPage() {
               definition: "Suppressed pages ÷ total would-be pages.",
             },
           ].map((metric) => (
-            <div key={metric.label} className="rounded-lg border border-line bg-void/40 p-3">
+            <div key={metric.label} className="well p-3">
               <p className="micro">{metric.label}</p>
               <p className="mono mt-1 text-[22px] leading-none text-chalk">{metric.value}</p>
               <p className="mt-1.5 text-[10px] leading-relaxed text-fog">{metric.definition}</p>
@@ -634,7 +631,7 @@ export default async function HowItWorksPage() {
               cta: "Analytics",
             },
           ].map((item) => (
-            <div key={item.step} className="rounded-lg border border-line bg-void/40 p-3">
+            <div key={item.step} className="well p-3">
               <h3 className="text-[12px] font-medium text-chalk">{item.step}</h3>
               <p className="mt-1 text-[11px] leading-relaxed text-fog">{item.body}</p>
               <Link href={item.href} className="mono mt-2 inline-block text-[10.5px] text-mint hover:text-mint/80">
@@ -718,14 +715,14 @@ export default async function HowItWorksPage() {
               <a
                 key={artifact.label}
                 href={artifact.href}
-                className="rounded-lg border border-line bg-void/40 px-3 py-2.5 transition-colors hover:border-mint/30 hover:bg-raise/60"
+                className="well px-3 py-2.5 transition-colors hover:border-mint/30 hover:bg-raise/60"
               >
                 {inner}
               </a>
             ) : (
               <div
                 key={artifact.label}
-                className="rounded-lg border border-dashed border-line bg-void/30 px-3 py-2.5"
+                className="rounded-[var(--radius-control)] border border-dashed border-line bg-inset px-3 py-2.5"
               >
                 {inner}
               </div>

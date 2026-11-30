@@ -73,7 +73,7 @@ export function SimulationRunner({
         ) : null}
 
         {state?.status === "incident" ? (
-          <div className="mt-2 flex flex-wrap items-center gap-2 rounded-md border border-mint/25 bg-mint/[0.06] px-2.5 py-2 text-[11px]">
+          <div className="mt-2 flex flex-wrap items-center gap-2 rounded-[var(--radius-well)] border border-mint/30 bg-mint/[0.07] px-2.5 py-2 text-[11px]">
             <span className="text-mint">✓ {state.alerts} alerts → 1 incident</span>
             <span className="text-fog">· {state.suppressed} duplicates suppressed</span>
             <Link href={`/incidents/${state.incidentId}`} className="mono text-info hover:text-chalk">
@@ -82,12 +82,12 @@ export function SimulationRunner({
           </div>
         ) : null}
         {state?.status === "noise" ? (
-          <p className="mt-2 rounded-md border border-line bg-void/50 px-2.5 py-2 text-[11px] text-mist">
+          <p className="mt-2 rounded-[var(--radius-well)] border border-line bg-inset px-2.5 py-2 text-[11px] text-mist">
             {state.alerts} canary alerts fired, 0 incidents created. Every one was recorded as suppressed.
           </p>
         ) : null}
         {state?.status === "error" ? (
-          <p className="mt-2 rounded-md border border-crit/30 bg-crit/[0.07] px-2.5 py-2 text-[11px] text-crit">
+          <p className="mt-2 rounded-[var(--radius-well)] border border-crit/30 bg-crit/[0.07] px-2.5 py-2 text-[11px] text-crit">
             ⚠ {state.message}
           </p>
         ) : null}
@@ -135,12 +135,12 @@ export function SimulationRunner({
                   return (
                     <li
                       key={item.label}
-                      className={`rounded-lg border px-2.5 py-2 transition-colors ${
+                      className={`rounded-[var(--radius-well)] border px-2.5 py-2 transition-colors ${
                         active
                           ? "border-mint/40 bg-mint/[0.07]"
                           : complete
-                            ? "border-mint/20 bg-mint/[0.03]"
-                            : "border-line bg-void/40"
+                            ? "border-mint/25 bg-mint/[0.04]"
+                            : "border-line bg-inset"
                       }`}
                     >
                       <p className="flex items-center gap-1.5 text-[11px] text-chalk">
@@ -165,7 +165,7 @@ export function SimulationRunner({
             )}
 
             {state?.status === "incident" ? (
-              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-mint/25 bg-mint/[0.05] px-3 py-2.5">
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[var(--radius-control)] border border-mint/30 bg-mint/[0.06] px-3 py-2.5">
                 <div>
                   <p className="micro text-mint/80">result</p>
                   <p className="mono mt-0.5 text-[12.5px] text-chalk">
@@ -183,7 +183,7 @@ export function SimulationRunner({
             ) : null}
 
             {state?.status === "noise" ? (
-              <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-info/25 bg-info/[0.05] px-3 py-2.5">
+              <div className="mt-3 flex flex-wrap items-center gap-3 rounded-[var(--radius-control)] border border-info/30 bg-info/[0.06] px-3 py-2.5">
                 <p className="text-[11.5px] leading-relaxed text-mist">
                   {state.alerts} staging and synthetic alerts fired. The engine suppressed all of them and created{" "}
                   <span className="text-chalk">zero incidents</span> — no page reached a phone.
@@ -210,14 +210,12 @@ export function SimulationRunner({
                   <h2 className="text-[14px] font-medium text-chalk">
                     {scenario.label}
                     {highlighted ? (
-                      <span className="ml-2 align-middle text-[9px] text-mint">selected from home</span>
+                      <span className="badge badge-mint ml-2 align-middle">selected from home</span>
                     ) : null}
                   </h2>
                   <p className="mt-1 text-[11.5px] leading-relaxed text-fog">{scenario.blurb}</p>
                 </div>
-                <span className="mono shrink-0 rounded border border-line bg-void/60 px-1.5 py-0.5 text-[9.5px] text-fog">
-                  {scenario.alerts.length} alerts
-                </span>
+                <span className="chip shrink-0 text-[9.5px]">{scenario.alerts.length} alerts</span>
               </div>
 
               <div className="mt-3 space-y-1.5 px-4">
@@ -237,7 +235,7 @@ export function SimulationRunner({
                 ) : null}
               </div>
 
-              <div className="mt-3 rounded-md border border-line-soft bg-void/40 px-3 py-2">
+              <div className="well mt-3 px-3 py-2">
                 <p className="micro">expected result</p>
                 <p className="mt-0.5 text-[11.5px] text-mint">{scenario.expect}</p>
               </div>

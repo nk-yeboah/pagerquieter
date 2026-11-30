@@ -16,13 +16,13 @@ export function AlertVolumeChart({ data }: { data: Bucket[] }) {
   const scale = (v: number) => ((H - padB - padT) * v) / max;
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="h-[190px] w-full max-w-full" role="img" aria-label="Alerts fired per hour, stacked by severity">
+    <svg viewBox={`0 0 ${W} ${H}`} className="h-[190px] w-full min-w-[520px]" role="img" aria-label="Alerts fired per hour, stacked by severity">
       {[0, 0.5, 1].map((ratio) => {
         const y = H - padB - (H - padB - padT) * ratio;
         return (
           <g key={ratio}>
             <line x1={padL} x2={W - 4} y1={y} y2={y} stroke="var(--color-line-soft)" strokeDasharray="2 4" />
-            <text x={0} y={y + 3} fontSize="9" fill="var(--color-fog)" fontFamily="var(--font-mono)">
+            <text x={0} y={y + 3} fontSize="10" fill="var(--color-fog)" fontFamily="var(--font-mono)">
               {Math.round(max * ratio)}
             </text>
           </g>
@@ -67,7 +67,7 @@ export function AlertVolumeChart({ data }: { data: Bucket[] }) {
               <text
                 x={x + barW / 2}
                 y={H - 6}
-                fontSize="9"
+                fontSize="10"
                 fill="var(--color-fog)"
                 textAnchor="middle"
                 fontFamily="var(--font-mono)"
@@ -78,7 +78,7 @@ export function AlertVolumeChart({ data }: { data: Bucket[] }) {
           </g>
         );
       })}
-      <text x={W - 4} y={H - 6} fontSize="9" fill="var(--color-fog)" textAnchor="end" fontFamily="var(--font-mono)">
+      <text x={W - 4} y={H - 6} fontSize="10" fill="var(--color-fog)" textAnchor="end" fontFamily="var(--font-mono)">
         UTC
       </text>
     </svg>
@@ -101,7 +101,7 @@ export function PreventedChart({ data }: { data: Bucket[] }) {
   });
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="h-[150px] w-full max-w-full" role="img" aria-label="Duplicate pages prevented per hour">
+    <svg viewBox={`0 0 ${W} ${H}`} className="h-[150px] w-full min-w-[520px]" role="img" aria-label="Duplicate pages prevented per hour">
       <defs>
         <linearGradient id="prevented-fill" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="var(--color-mint)" stopOpacity="0.28" />
@@ -137,7 +137,7 @@ export function PreventedChart({ data }: { data: Bucket[] }) {
             key={`label-${bucket.label}`}
             x={index * gap + gap / 2}
             y={H - 4}
-            fontSize="9"
+            fontSize="10"
             fill="var(--color-fog)"
             textAnchor="middle"
             fontFamily="var(--font-mono)"
@@ -177,7 +177,7 @@ export function DuplicateRateChart({ data }: { data: Bucket[] }) {
   if (run.length > 1) segments.push(run.join(" "));
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="h-[130px] w-full max-w-full" role="img" aria-label="Duplicate alert rate over time">
+    <svg viewBox={`0 0 ${W} ${H}`} className="h-[130px] w-full min-w-[520px]" role="img" aria-label="Duplicate alert rate over time">
       {[0, 50, 100].map((rate) => {
         const y = H - padB - (rate / 100) * (H - padB - 8);
         return (
@@ -186,7 +186,7 @@ export function DuplicateRateChart({ data }: { data: Bucket[] }) {
             <text
               x={padL - 6}
               y={y + 3}
-              fontSize="8"
+              fontSize="9"
               textAnchor="end"
               fill="var(--color-fog)"
               fontFamily="var(--font-mono)"
@@ -225,7 +225,7 @@ export function HorizontalBars({
   return (
     <div className="space-y-2.5">
       {items.map((item) => (
-        <div key={item.label} className="group">
+        <div key={item.label}>
           <div className="flex items-baseline justify-between gap-3">
             <span className="mono truncate text-[11.5px] text-mist">{item.label}</span>
             <span className="mono shrink-0 text-[11px] text-fog">
@@ -234,9 +234,9 @@ export function HorizontalBars({
               {item.note ? <span className="ml-2 text-fog">{item.note}</span> : null}
             </span>
           </div>
-          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-line-soft">
+          <div aria-hidden className="mt-1 h-1.5 overflow-hidden rounded-full bg-line-soft">
             <div
-              className="h-full rounded-full opacity-80 transition-all group-hover:opacity-100"
+              className="h-full rounded-full"
               style={{ width: `${Math.max(2, (item.value / max) * 100)}%`, background: item.color ?? color }}
             />
           </div>
@@ -279,7 +279,7 @@ export function CorrelationCompare({
           <span className="text-[12px] text-mist">With correlation</span>
           <span className="mono text-[12px] text-mint">{pagesSent} pages</span>
         </div>
-        <div className="h-2.5 overflow-hidden rounded-full bg-line-soft">
+        <div aria-hidden className="h-2.5 overflow-hidden rounded-full bg-line-soft">
           <div className="h-full rounded-full bg-mint/70" style={{ width: `${(pagesSent / total) * 100}%` }} />
         </div>
       </div>
@@ -288,8 +288,8 @@ export function CorrelationCompare({
           <span className="text-[12px] text-mist">Without correlation</span>
           <span className="mono text-[12px] text-fog">{pagesSent + pagesPrevented} pages</span>
         </div>
-        <div className="h-2.5 overflow-hidden rounded-full bg-line-soft">
-          <div className="h-full rounded-full bg-crit/40" style={{ width: "100%" }} />
+        <div aria-hidden className="h-2.5 overflow-hidden rounded-full bg-line-soft">
+          <div className="h-full rounded-full bg-crit/45" style={{ width: "100%" }} />
         </div>
       </div>
       <p className="text-[11.5px] leading-relaxed text-fog">
