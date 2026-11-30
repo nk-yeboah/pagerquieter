@@ -27,3 +27,4 @@ test.txt
 .vercel/
 .DS_Store
 Thumbs.db
+/.open-next/
